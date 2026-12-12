@@ -1,0 +1,5 @@
+- name: ホーム
+  href: index.md
+- name: 設計仕様書
+  href: specs/
+  homepage: specs/01_requirements.md

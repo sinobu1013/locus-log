@@ -1,0 +1,4 @@
+# DocFX build outputs
+_site/
+obj/
+*.pdf

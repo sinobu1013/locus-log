@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "build": {
+    "content": [
+      {
+        "files": [
+          "**/*.{md,yml}"
+        ],
+        "exclude": [
+          "_site/**"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "images/**"
+        ],
+        "exclude": [
+          "images/.gitkeep"
+        ]
+      }
+    ],
+    "output": "_site",
+    "template": [
+      "default",
+      "modern"
+    ],
+    "globalMetadata": {
+      "_appName": "LocusLog Docs",
+      "_appTitle": "LocusLog 設計ドキュメント",
+      "_appFooter": "LocusLog Project Documentation",
+      "_enableSearch": true,
+      "_disableContribution": true
+    },
+    "fileMetadata": {
+      "pdf": {
+        "specs/toc.yml": true
+      },
+      "pdfTocPage": {
+        "specs/toc.yml": true
+      },
+      "pdfFileName": {
+        "specs/toc.yml": "LocusLog_Specs.pdf"
+      }
+    }
+  }
+}
