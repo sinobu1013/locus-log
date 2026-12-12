@@ -1,0 +1,73 @@
+# ==========================================
+# Logs & Debug
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# Frontend (Node.js / Vite / TypeScript)
+# ==========================================
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.eslintcache
+
+# ==========================================
+# Backend (Rust / Tauri)
+# ==========================================
+target/
+src-tauri/target/
+**/*.rs.bk
+*.pdb
+
+# ==========================================
+# Documentation (DocFX)
+# ==========================================
+docs/_site/
+docs/obj/
+docs/api/
+
+# ==========================================
+# Security / Local Data / Secrets (Publicリポジトリ保護)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.enc
+*.key
+*.pem
+local_data/
+backups/
+
+# ==========================================
+# Editors & IDE
+# ==========================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ==========================================
+# OS Generated Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
