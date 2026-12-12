@@ -17,8 +17,6 @@ param(
     [int]$Port = 8080
 )
 
-$ErrorActionPreference = "Stop"
-
 $docsDir = $PSScriptRoot
 $configPath = Join-Path $docsDir "docfx.json"
 $pdfOutputPath = Join-Path $docsDir "_site\specs\LocusLog_Specs.pdf"
