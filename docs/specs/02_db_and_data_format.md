@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `02_db_and_data_format` |
-| **版数** | `v0.1` |
+| **版数** | `v0.1.1` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
 | **上位仕様** | [01_requirements.md](01_requirements.md)（`v0.2`） |
 | **対応TBD** | `TBD-01`（DB詳細設計）、`TBD-02`（標準JSONスキーマ） |
@@ -14,6 +14,7 @@
 | 版数 | 概要 |
 | :---: | :--- |
 | `v0.1` | 初版作成（DB基盤・SQLite規約、ドメインモデル・曖昧日時・経県値、論理削除・DB外メディア・FTS5検索、全19テーブル詳細＆DDL案、標準JSONスキーマ契約、`DB-TBD-01`〜`10`整理） |
+| `v0.1.1` | 軽微修正（`media_assets` のパス `CHECK` 制約へバックスラッシュ禁止を追加し Windows パス対策を補強、ER図①のレイアウト調整による PDF 見切れ解消） |
 
 ---
 
@@ -407,17 +408,14 @@ PDF出力時の視認性と文字の重なり防止のため、主要エンテ�
 
 ```mermaid
 erDiagram
+    direction LR
     places {
         text id PK
         text name
-        text place_type
-        text pref_code
-        integer privacy_radius_m
     }
     categories {
         text id PK
         text name
-        text slug
         text default_modules
     }
     tags {
@@ -429,16 +427,12 @@ erDiagram
         text category_id FK
         text record_status
         text title
-        text start_at_utc
-        text cost_mode
     }
     timeline_items {
         text id PK
         text event_id FK
         text place_id FK
         text item_type
-        text start_at_utc
-        integer sort_order
     }
     event_tags {
         text event_id PK,FK
@@ -446,10 +440,10 @@ erDiagram
     }
 
     categories ||--o{ events : "分類"
-    events ||--o{ timeline_items : "時系列明細"
-    places ||--o{ timeline_items : "訪問場所"
-    events ||--o{ event_tags : "タグ付与"
-    tags ||--o{ event_tags : "タグ参照"
+    events ||--o{ timeline_items : "明細"
+    places ||--o{ timeline_items : "場所"
+    events ||--o{ event_tags : "タグ"
+    tags ||--o{ event_tags : "参照"
 ```
 
 #### ② 人物・同行・お土産系 ER図
@@ -1268,8 +1262,22 @@ CREATE TABLE media_assets (
     mime_type                TEXT    NOT NULL CHECK (length(trim(mime_type)) > 0),
     original_filename        TEXT    NOT NULL CHECK (length(trim(original_filename)) > 0),
     rel_path                 TEXT    NOT NULL
-                                     CHECK (length(rel_path) > 0 AND substr(rel_path, 1, 1) != '/' AND instr(rel_path, ':') = 0 AND instr(rel_path, '..') = 0),
-    thumb_rel_path           TEXT    CHECK (thumb_rel_path IS NULL OR (length(thumb_rel_path) > 0 AND substr(thumb_rel_path, 1, 1) != '/' AND instr(thumb_rel_path, ':') = 0 AND instr(thumb_rel_path, '..') = 0)),
+                                     CHECK (
+                                         length(rel_path) > 0
+                                         AND substr(rel_path, 1, 1) != '/'
+                                         AND instr(rel_path, '\') = 0
+                                         AND instr(rel_path, ':') = 0
+                                         AND instr(rel_path, '..') = 0
+                                     ),
+    thumb_rel_path           TEXT    CHECK (
+                                         thumb_rel_path IS NULL OR (
+                                             length(thumb_rel_path) > 0
+                                             AND substr(thumb_rel_path, 1, 1) != '/'
+                                             AND instr(thumb_rel_path, '\') = 0
+                                             AND instr(thumb_rel_path, ':') = 0
+                                             AND instr(thumb_rel_path, '..') = 0
+                                         )
+                                     ),
     byte_size                INTEGER NOT NULL CHECK (byte_size >= 0),
     content_hash             TEXT    NOT NULL CHECK (length(content_hash) = 64),
     width                    INTEGER CHECK (width IS NULL OR width > 0),
