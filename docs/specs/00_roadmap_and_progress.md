@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `00_roadmap_and_progress` |
-| **版数** | `v0.1` |
+| **版数** | `v0.1.1` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.1.1`）、[03_security_backup.md](03_security_backup.md)（`v0.1.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.1`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1`） |
+| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`） |
 | **対応TBD** | `TBD-07`（各リリースバージョンごとの機能スコープと受け入れ基準） |
 | **ステータス** | 確定事項（Fixed）と未確定事項（TBD）を分離して策定（運用中の進捗管理台帳） |
 
@@ -14,6 +14,7 @@
 | 版数 | 概要 |
 | :---: | :--- |
 | `v0.1` | 初版作成（現在地サマリー、`v0.0.x`〜`v1.0.0`＋将来別フェーズの段階ロードマップ＆受け入れ基準〔`TBD-07` 確定〕、コーディング前共通実装規約＆検証戦略、フェーズ別タスク進捗チェックリスト、全5設計書横断 TBD 台帳全41件の一元化） |
+| `v0.1.1` | 仕様書 Tier S 改訂（`01` v0.2.1 / `02` v0.2 / `03` v0.2 / `04` v0.2 / `screens/01` v0.1.1）の完了を反映（関連仕様の版数最新化、第1章現在地サマリーおよび第4章 Phase 1 チェックリスト完了更新、次アクションを「リポジトリ衛生整備 ＆ `v0.0.x` 4大技術スパイク」へ明確化） |
 
 ---
 
@@ -34,16 +35,16 @@
 - **確定事項（Fixed）と未確定事項（TBD）の厳格分離**：本文書で確定するのは段階リリース計画（`TBD-07`）と共通実装の器（第3章の原則枠）までとし、各設計書が未確定として保持している TBD や `v0.0.x` スパイクで検証予定の技術選定は勝手に決め打ちしません。
 - **既存設計書内の暫定バージョン表記との読み替え規約**：
   - [02_db_and_data_format.md](02_db_and_data_format.md)〜[04_analytics_math.md](04_analytics_math.md) および [screens/01_ui_architecture.md](screens/01_ui_architecture.md) の初版は `TBD-07` 確定前に策定されたため、一部項目（SQLCipher・`.llbak`・多層地図・統計ラボ・Wrapped・レイアウト編集等）に暫定的に「初期（`v0.1.0`）」と表記されています。
-  - 各機能の投入バージョンについては**本文書第2章の段階リリース計画を正本（Single Source of Truth）**として扱い、次アクションである `v0.0.x` の仕様書ピンポイント改訂時に整合性を揃えます。
+  - 各機能の投入バージョンについては**本文書第2章の段階リリース計画を正本（Single Source of Truth）**として扱い、設計書内の暫定 `v0.1.0` 表記と異なる場合は本文書第2章の投入バージョンへ読み替えます（Tier S の構造ギャップは `v0.0.x` 仕様改訂にて解消済）。
 
 ### 1.3 現在地サマリー
 
 | フェーズ・領域 | 対象成果物・スコープ | ステータス | 備考 |
 | :--- | :--- | :---: | :--- |
-| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2`）、`02_db_and_data_format`（`v0.1.1`）、`03_security_backup`（`v0.1.1`）、`04_analytics_math`（`v0.1`）、`screens/01_ui_architecture`（`v0.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済 |
-| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1`）新規作成、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
-| **仕様書ピンポイント改訂** | `02`〜`04` Tier S 整合修正 ＋ `01` 表記整理 | **次アクション（未着手）** | `v0.0.x` 着手の最優先タスクとして設計書間ギャップを解消 |
-| **`v0.0.x` 技術スパイク＆実装準備** | リポジトリ衛生整備、4大技術スパイク、共通実装基盤構築 | **未着手** | 破壊的変更許容。実機検証で技術リスクを先行解消 |
+| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2`）、`03_security_backup`（`v0.2`）、`04_analytics_math`（`v0.2`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済 |
+| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.1`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
+| **仕様書 Tier S 改訂（構造ギャップ解消）** | `01`（`v0.2.1`）・`02`（`v0.2`）・`03`（`v0.2`）・`04`（`v0.2`）・`screens/01`（`v0.1.1`）の整合改訂 | **完了** | 全設計書間の Tier S 構造ギャップ解消および表記最新化を完了 |
+| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **次アクション（最優先・未着手）** | 破壊的変更許容。実機検証で技術リスクを先行解消し `v0.1.0` 実装へ移行 |
 | **`v0.1.0`〜`v1.0.0` 実装** | MVP（データ本採用）→ セキュリティ → ダッシュボード＆地図 → 出力・Wrapped・補完 → 高度拡張＆配布準備 | **未着手** | `v0.1.0` 以降は実データ継続利用＆Forward-only 移行保証 |
 
 ---
@@ -239,11 +240,11 @@ src/
 - [x] `00_roadmap_and_progress.md`（`v0.1`）策定（`TBD-07` 確定）および `docs/specs/toc.yml` 整理
 
 ### Phase 1：`v0.0.x` 仕様改訂・環境整備・技術スパイク
-- [ ] 仕様書 Tier S 整合改訂（`02`：`events` 気象スナップショット列、`events.total_cost_jpy`・金額丸め規約、`search_fts` への `LIKE` 統一、`region_overrides` → `region_baselines` 整理 等）
-- [ ] 仕様書 Tier S 整合改訂（`03`：`vault.json` の `active_db_file` 単一コミット化、平文標準 JSON/ZIP 出力の再認証追加〔重要4操作化〕等）
-- [ ] 仕様書 Tier S 整合改訂（`04`：ゴミ箱マスタの集計扱い統一、相関ランキング FDR $q$ 値明記 等）
-- [ ] `01_requirements.md` 表記整理（第1.2節「（予定）」解消等）および既存設計書の暫定 `v0.1.0` 表記と本ロードマップの整合確認
-- [ ] リポジトリ衛生整備①：初期バージョンを `0.1.0` → `0.0.1` へ変更（`package.json` / `Cargo.toml` / `tauri.conf.json`）
+- [x] 仕様書 Tier S 整合改訂（`02` `v0.2`：`events` 気象スナップショット列、`events.total_cost_jpy`・`gifts.cost_jpy`・金額丸め規約、日時整合性 `CHECK`、`search_fts` への `LIKE` 統一、ゴミ箱復元衝突ルール、`region_overrides` → `region_baselines` 統一、`DB-TBD-10` 追記）
+- [x] 仕様書 Tier S 整合改訂（`03` `v0.2`：`vault.json` の `active_db_file` 単一コミット化、重要4操作化〔平文標準 JSON/ZIP 出力追加〕、リカバリーキー `BLAKE3` 10bit チェックサム確定、`.llbak` インメモリ優先方針、案C限界＆`panic = "unwind"`・CSP/Capabilities 保護要件追記）
+- [x] 仕様書 Tier S 整合改訂（`04` `v0.2`：ゴミ箱保護中マスタの集計参照許容＆`region_baselines` 統一、`02` v0.2 追加列参照整合、小標本信頼帯クリップ、相関ランキング FDR $q$ 値＆既定 $|\rho|$ ソート、移動距離3系統優先順位、制覇予測モデル仮定・ロバスト比較レーダー）
+- [x] `01_requirements.md`（`v0.2.1`）表記整理（第1.2節「（予定）」解消・ドキュメント体系最新化）および `screens/01_ui_architecture.md`（`v0.1.1`）連動整合改訂
+- [ ] **【次アクション・最優先】** リポジトリ衛生整備①：初期バージョンを `0.1.0` → `0.0.1` へ変更（`package.json` / `Cargo.toml` / `tauri.conf.json`）
 - [ ] リポジトリ衛生整備②：`Cargo.toml` の `[profile.release]` を `panic = "unwind"` 化
 - [ ] リポジトリ衛生整備③：`.gitignore` へ `*.llbak` / `vault.json` 追加、`.gitattributes` 整備
 - [ ] リポジトリ衛生整備④：`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities 最小権限設定、`identifier` 確認
@@ -311,11 +312,11 @@ src/
 
 | 発生元文書 | 版数 | TBD ID 範囲 | 合計 | 解決済 | 検証予定 | 未確定保持 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| [01_requirements.md](01_requirements.md) | `v0.2` | `TBD-01`〜`TBD-12` | 12 | 6 | 0 | 6 |
-| [02_db_and_data_format.md](02_db_and_data_format.md) | `v0.1.1` | `DB-TBD-01`〜`DB-TBD-10` | 10 | 2 | 1 | 7 |
-| [03_security_backup.md](03_security_backup.md) | `v0.1.1` | `SEC-TBD-01`〜`SEC-TBD-07` | 7 | 1 | 1 | 5 |
-| [04_analytics_math.md](04_analytics_math.md) | `v0.1` | `ANL-TBD-01`〜`ANL-TBD-06` | 6 | 1 | 0 | 5 |
-| [screens/01_ui_architecture.md](screens/01_ui_architecture.md) | `v0.1` | `UI-TBD-01`〜`UI-TBD-06` | 6 | 0 | 2 | 4 |
+| [01_requirements.md](01_requirements.md) | `v0.2.1` | `TBD-01`〜`TBD-12` | 12 | 6 | 0 | 6 |
+| [02_db_and_data_format.md](02_db_and_data_format.md) | `v0.2` | `DB-TBD-01`〜`DB-TBD-10` | 10 | 2 | 1 | 7 |
+| [03_security_backup.md](03_security_backup.md) | `v0.2` | `SEC-TBD-01`〜`SEC-TBD-07` | 7 | 1 | 1 | 5 |
+| [04_analytics_math.md](04_analytics_math.md) | `v0.2` | `ANL-TBD-01`〜`ANL-TBD-06` | 6 | 1 | 0 | 5 |
+| [screens/01_ui_architecture.md](screens/01_ui_architecture.md) | `v0.1.1` | `UI-TBD-01`〜`UI-TBD-06` | 6 | 0 | 2 | 4 |
 | **合計** | － | **全41件** | **41** | **10** | **4** | **27** |
 
 ### 5.2 全41件 一元追跡表
@@ -324,13 +325,13 @@ src/
 
 | ID | 発生元文書 | 概要 | 現在のステータス | 解決先・予定バージョン |
 | :---: | :--- | :--- | :---: | :--- |
-| **TBD-01** | `01_requirements.md` | 具体的なDBテーブル構造、ER図、カラム定義、JSON拡張枠の境界、曖昧な日時の具体的な精度表現・ソート規約、タイムゾーン保持形式、ゴミ箱の保持期間・完全削除運用 | **解決済** | `02_db_and_data_format.md`（`v0.1.1`）<br>※細部は `DB-TBD-01`〜`04`, `10` へ引き継ぎ |
-| **TBD-02** | `01_requirements.md` | 他アプリ移植およびWeb連携用の標準JSONスキーマ詳細 | **解決済** | `02_db_and_data_format.md`（`v0.1.1`）<br>※PWA同期・外部変換IF等は `DB-TBD-07`, `09` / `SEC-TBD-05`, `06` へ引き継ぎ |
-| **TBD-03** | `01_requirements.md` | 暗号化アルゴリズム・鍵導出・リカバリーキー・暗号化ON/OFF切替・バックアップ世代管理の詳細仕様 | **解決済** | `03_security_backup.md`（`v0.1.1`）<br>※実機検証・拡張は `SEC-TBD-01`〜`06` へ引き継ぎ |
-| **TBD-04** | `01_requirements.md` | ダッシュボードに実装する具体的なグラフ種類、使用する数式・統計解析モデル、採用する可視化ライブラリ（ECharts / MapLibre / deck.gl 等）、高度表現（六角形Fog of War、軌跡アニメーション、カテゴリ内ペアワイズ比較ランキング、ユーザー定義カスタム数式指標） | **解決済** | `04_analytics_math.md`（`v0.1`）<br>※高度表現・拡張は `ANL-TBD-01`〜`05` へ引き継ぎ |
-| **TBD-05** | `01_requirements.md` | 各画面の詳細UIレイアウト・ワイヤーフレーム・画面遷移・カラーテーマ、2軸主観スコアグリッド・拡張モジュールトグルの具体的な操作UI、インアプリ統計解説の詳細UI | **解決済** | `screens/01_ui_architecture.md`（`v0.1`）<br>※細部デザイン等は `UI-TBD-01`〜`06` へ引き継ぎ |
+| **TBD-01** | `01_requirements.md` | 具体的なDBテーブル構造、ER図、カラム定義、JSON拡張枠の境界、曖昧な日時の具体的な精度表現・ソート規約、タイムゾーン保持形式、ゴミ箱の保持期間・完全削除運用 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※細部は `DB-TBD-01`〜`04`, `10` へ引き継ぎ |
+| **TBD-02** | `01_requirements.md` | 他アプリ移植およびWeb連携用の標準JSONスキーマ詳細 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※PWA同期・外部変換IF等は `DB-TBD-07`, `09` / `SEC-TBD-05`, `06` へ引き継ぎ |
+| **TBD-03** | `01_requirements.md` | 暗号化アルゴリズム・鍵導出・リカバリーキー・暗号化ON/OFF切替・バックアップ世代管理の詳細仕様 | **解決済** | `03_security_backup.md`（`v0.2`）<br>※実機検証・拡張は `SEC-TBD-01`〜`06` へ引き継ぎ |
+| **TBD-04** | `01_requirements.md` | ダッシュボードに実装する具体的なグラフ種類、使用する数式・統計解析モデル、採用する可視化ライブラリ（ECharts / MapLibre / deck.gl 等）、高度表現（六角形Fog of War、軌跡アニメーション、カテゴリ内ペアワイズ比較ランキング、ユーザー定義カスタム数式指標） | **解決済** | `04_analytics_math.md`（`v0.2`）<br>※高度表現・拡張は `ANL-TBD-01`〜`05` へ引き継ぎ |
+| **TBD-05** | `01_requirements.md` | 各画面の詳細UIレイアウト・ワイヤーフレーム・画面遷移・カラーテーマ、2軸主観スコアグリッド・拡張モジュールトグルの具体的な操作UI、インアプリ統計解説の詳細UI | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1`）<br>※細部デザイン等は `UI-TBD-01`〜`06` へ引き継ぎ |
 | **TBD-06** | `01_requirements.md` | 天気データ取得APIの詳細（Open-Meteoの直近数日フォールバック等）、当時のニュース取り込み手順（AIコピペ連携等）、オフライン地図データの採用方式、写真EXIFの時空間クラスタリング（ST-DBSCAN等）によるイベント自動グルーピング、国土数値情報N03等を用いた市区町村レベルのオフライン逆ジオコーディング | **未確定保持** | 外部連携／個別仕様（`v0.4.0`〜`v1.0.0`・将来拡張）<br>※Open-Meteo/N03基本方針は `04` で整理済、`DB-TBD-03`, `06`, `09` 連携 |
-| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1` 第2章） |
+| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.1` 第2章） |
 | **TBD-08** | `01_requirements.md` | 公開・配布時のオープンソースライセンス種別および配布パッケージ形式 | **未確定保持** | 配布・リリース計画フェーズ（`v0.5.0`〜`v1.0.0`、`SEC-TBD-01` 連携） |
 | **TBD-09** | `01_requirements.md` | 高度なパーソナルCRM機能（人物同士の有向関係グラフ、貸借・割り勘管理、連絡リマインダ等） | **未確定保持** | 将来拡張／個別設計（`v0.5.0`〜`v1.0.0` 以降） |
 | **TBD-10** | `01_requirements.md` | 場所マスタ高度機能・カタログUX（類似名称・近傍座標からの重複スポット自動検知、ジャンル別図鑑ビュー、Wishlist〔行きたい〕から訪問済みへの自動解除UX） | **未確定保持** | 後続設計（`02` / `screens/`、`v0.5.0`〜`v1.0.0` 以降、`DB-TBD-10` 連携） |
@@ -345,10 +346,10 @@ src/
 | **DB-TBD-02** | `02_db_and_data_format.md` | ゴミ箱の自動完全削除日数（既定30日）を設定画面から変更・OFF可能にする仕様 | **未確定保持** | 運用詳細設計（`v0.5.0`〜`v1.0.0`）<br>※配置枠のみ `screens/01` で定義済、`UI-TBD-06` 連携 |
 | **DB-TBD-03** | `02_db_and_data_format.md` | 都道府県・市区町村コード表（全国約1,900自治体・約150KB）の保持形態（SQLite読取専用テーブル vs 静的JSONアセット）と自治体合併時の更新ポリシー | **検証予定** | 実装設計フェーズ（`v0.0.x`〜`v0.1.0`） |
 | **DB-TBD-04** | `02_db_and_data_format.md` | カテゴリ別 `default_modules` および `custom_attrs` / `place_specs` の初期キー定義プリセット一覧 | **未確定保持** | UI・ドメイン詳細設計（`v0.1.0` 最低限プリセット／完全版は段階拡充、`UI-TBD-06` 連携） |
-| **DB-TBD-05** | `02_db_and_data_format.md` | 将来の高速集計・統計解析向け仮想生成カラム（`GENERATED ALWAYS AS (...) VIRTUAL`）および追加インデックスの対象選定 | **解決済** | `04_analytics_math.md`（`v0.1` 第2.4節：初期は増設せず、100ms超／JSONキー昇格時に非破壊追加） |
+| **DB-TBD-05** | `02_db_and_data_format.md` | 将来の高速集計・統計解析向け仮想生成カラム（`GENERATED ALWAYS AS (...) VIRTUAL`）および追加インデックスの対象選定 | **解決済** | `04_analytics_math.md`（`v0.2` 第2.4節：初期は増設せず、100ms超／JSONキー昇格時に非破壊追加） |
 | **DB-TBD-06** | `02_db_and_data_format.md` | 将来の大容量GPS生軌跡（`gps_points` / `gps_tracks`）およびイベント間関連リンク（`event_links`）テーブルの詳細DDL | **未確定保持** | 将来拡張設計（`v0.5.0`〜`v1.0.0` 以降、`ANL-TBD-01` 連携） |
 | **DB-TBD-07** | `02_db_and_data_format.md` | 将来の PWA（`@sqlite.org/sqlite-wasm` OPFS）＋ Google Drive `appDataFolder` における追記型差分ログ（Delta Log / HLC）同期プロトコル詳細 | **未確定保持** | 将来別フェーズ（Webアプリ／PWA設計、`SEC-TBD-06` 連携） |
-| **DB-TBD-08** | `02_db_and_data_format.md` | SQLCipher 暗号化設定・鍵導出・鍵管理・ZIPバンドル暗号化・バックアップ世代管理の詳細 | **解決済** | `03_security_backup.md`（`v0.1.1` 第2・4・6章） |
+| **DB-TBD-08** | `02_db_and_data_format.md` | SQLCipher 暗号化設定・鍵導出・鍵管理・ZIPバンドル暗号化・バックアップ世代管理の詳細 | **解決済** | `03_security_backup.md`（`v0.2` 第2・4・6章） |
 | **DB-TBD-09** | `02_db_and_data_format.md` | 外部取り込み用ネスト型変換IFの詳細（将来の旅行計画・しおり連携およびAIコピペ取り込み連携） | **未確定保持** | 外部連携／しおり設計フェーズ（将来別フェーズ、`TBD-06` / `TBD-11` 連携） |
 | **DB-TBD-10** | `02_db_and_data_format.md` | 外部フォルダ直接参照モード（`storage_mode = 'external'`）時の移動ファイル自動修復ロジック（BLAKE3照合）、大容量動画ファイルの対応是非、場所マスタの Wishlist（行きたい）フラグ仕様 | **未確定保持** | 後続設計（`v0.5.0`〜`v1.0.0` 以降、`TBD-10` / `TBD-12` 連携） |
 
@@ -362,7 +363,7 @@ src/
 | **SEC-TBD-04** | `03_security_backup.md` | L3 外部退避の拡張（大容量メディアの増分・重複排除ミラー方式、自動スケジュール実行詳細、クラウド同期フォルダ連携の競合回避） | **未確定保持** | バックアップ拡張フェーズ（`v0.5.0`〜`v1.0.0`） |
 | **SEC-TBD-05** | `03_security_backup.md` | 移植用標準 JSON / ZIP エクスポート（`02` 第6章準拠）への任意暗号化オプション要否 | **未確定保持** | エクスポート詳細設計（`v0.5.0`〜`v1.0.0`） |
 | **SEC-TBD-06** | `03_security_backup.md` | 将来 PWA（Google Drive `appDataFolder` 同期）との E2EE 鍵共有・同期データ暗号化プロトコル詳細（`DB-TBD-07` 連携） | **未確定保持** | 将来別フェーズ（Webアプリ／PWA設計） |
-| **SEC-TBD-07** | `03_security_backup.md` | 解錠・初回暗号化セットアップ・リカバリーシート印刷・バックアップ／リストア各画面の詳細UI、およびロック時編集中下書き退避UX | **解決済** | `screens/01_ui_architecture.md`（`v0.1` 第3章・第6章） |
+| **SEC-TBD-07** | `03_security_backup.md` | 解錠・初回暗号化セットアップ・リカバリーシート印刷・バックアップ／リストア各画面の詳細UI、およびロック時編集中下書き退避UX | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1` 第3章・第6章） |
 
 #### ④ `04_analytics_math.md` 由来（`ANL-TBD-01`〜`ANL-TBD-06`：6件）
 
@@ -373,7 +374,7 @@ src/
 | **ANL-TBD-03** | `04_analytics_math.md` | ユーザー定義カスタム数式 DSL（安全 AST 評価器、許可演算子・関数ホワイトリスト、`NULL` 伝播・ゼロ除算規則、定義の保存先と移植性） | **未確定保持** | 数式拡張フェーズ（`v0.5.0`〜`v1.0.0`） |
 | **ANL-TBD-04** | `04_analytics_math.md` | 高度多変量・行動遷移モデル（重回帰分析・多重共線性 VIF 警告・主成分分析 PCA・行動パターン間のマルコフ連鎖サンキー図 等） | **未確定保持** | 統計ラボ高度化フェーズ（`v0.5.0`〜`v1.0.0`） |
 | **ANL-TBD-05** | `04_analytics_math.md` | UI レイアウト自由度 Phase 2（自由 2D グリッド配置、複数カスタムダッシュボードタブの作成・複製・エクスポート仕様） | **未確定保持** | UIカスタマイズ拡張フェーズ（`v0.5.0`〜`v1.0.0`、`UI-TBD-05` 連携） |
-| **ANL-TBD-06** | `04_analytics_math.md` | 各ウィジェットの詳細視覚デザイン、インアプリ統計解説ポップアップ／ドロワー UI、Simple × Lab 密度トグル操作 UI、ダークモード計器盤カラー設計 | **解決済** | `screens/01_ui_architecture.md`（`v0.1` 第2・5・6章）<br>※細部カラー実値等は `UI-TBD-01` へ引き継ぎ |
+| **ANL-TBD-06** | `04_analytics_math.md` | 各ウィジェットの詳細視覚デザイン、インアプリ統計解説ポップアップ／ドロワー UI、Simple × Lab 密度トグル操作 UI、ダークモード計器盤カラー設計 | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1` 第2・5・6章）<br>※細部カラー実値等は `UI-TBD-01` へ引き継ぎ |
 
 #### ⑤ `screens/01_ui_architecture.md` 由来（`UI-TBD-01`〜`UI-TBD-06`：6件）
 

@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `02_db_and_data_format` |
-| **版数** | `v0.1.1` |
+| **版数** | `v0.2` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **上位仕様** | [01_requirements.md](01_requirements.md)（`v0.2`） |
+| **上位仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`） |
 | **対応TBD** | `TBD-01`（DB詳細設計）、`TBD-02`（標準JSONスキーマ） |
 | **ステータス** | 確定事項（Fixed）と未確定事項（`DB-TBD`）を分離して策定 |
 
@@ -15,6 +15,7 @@
 | :---: | :--- |
 | `v0.1` | 初版作成（DB基盤・SQLite規約、ドメインモデル・曖昧日時・経県値、論理削除・DB外メディア・FTS5検索、全19テーブル詳細＆DDL案、標準JSONスキーマ契約、`DB-TBD-01`〜`10`整理） |
 | `v0.1.1` | 軽微修正（`media_assets` のパス `CHECK` 制約へバックスラッシュ禁止を追加し Windows パス対策を補強、ER図①のレイアウト調整による PDF 見切れ解消） |
+| `v0.2` | 設計書間レビューに伴う構造ギャップ解消（`events` へ代表気象スナップショット5列追加と `weather_cache` 役割分離、`events.total_cost_jpy`・`gifts.cost_jpy` 追加および金額 `REAL` 丸め誤差防止規約、`events`/`timeline_items` の日時整合性 `CHECK` 制約追加、1〜2文字 `LIKE` フォールバックの `search_fts` 集約列統一、ゴミ箱復元時の部分一意インデックス衝突解決ルール明文化、`region_overrides` → `region_baselines` 一括改名、`DB-TBD-10` へ `external_roots` 設計メモ追記） |
 
 ---
 
@@ -22,7 +23,7 @@
 
 ### 1.1 本文書の目的と上位仕様との対応
 
-本文書は、[01_requirements.md](01_requirements.md)（`v0.2`）を上位仕様とし、第7章で保留していた以下の2項目を実装可能な粒度まで詳細化する設計書です。
+本文書は、[01_requirements.md](01_requirements.md)（`v0.2.1`）を上位仕様とし、第7章で保留していた以下の2項目を実装可能な粒度まで詳細化する設計書です。
 
 | 上位TBD | 対象スコープ | 本文書での記載章 |
 | :---: | :--- | :--- |
@@ -248,12 +249,15 @@ Tauri のアプリデータディレクトリ配下において、ビルド種�
 
 ### 3.6 総額と費用明細の切替規約
 
-イベントの費用管理では「ざっくり総額だけ入れたい日帰り記録」と「明細を細かく積み上げたい旅行記録」の両方を無理なく扱うため、`events` に `cost_mode` / `total_cost` / `currency`（既定 `'JPY'`）を持たせます。
+イベントの費用管理では「ざっくり総額だけ入れたい日帰り記録」と「明細を細かく積み上げたい旅行記録」の両方を無理なく扱うため、`events` に `cost_mode` / `total_cost` / `currency`（既定 `'JPY'`）/ `total_cost_jpy`（外貨イベントの横断円集計用）を持たせます。
 
 | `cost_mode` | 総額の決定ロジック | 費用明細（`expenses`）との差額の扱い |
 | :--- | :--- | :--- |
 | **`'manual'`**（手入力・既定） | `events.total_cost` の値を正とする | ・`total_cost > SUM(expenses)` の場合：**`expenses` テーブルへダミー行は自動作成しない**。UI・グラフ・HTML/PDF出力時に差額（`total_cost - SUM(expenses)`）を **「その他（未内訳）」** として動的算出・表示する。<br>・`total_cost < SUM(expenses)`（明細合計が総額を超過）の場合：データの自動書き換えは行わず、UI上で **警告表示** を行いユーザーへ確認を促す。 |
-| **`'sum_expenses'`**（明細合算） | 有効な `expenses` 行の合計値から算出（保存時に `events.total_cost` へ同期キャッシュ） | 明細の追加・更新・論理削除のたびに同一トランザクション内で `events.total_cost` を再計算して一致させる（外貨混在時は `amount_jpy` またはイベント主通貨換算値を使用）。 |
+| **`'sum_expenses'`**（明細合算） | 有効な `expenses` 行の合計値から算出（保存時に `events.total_cost` へ同期キャッシュ） | 明細の追加・更新・論理削除のたびに同一トランザクション内で `events.total_cost`（および外貨イベント時の `total_cost_jpy`）を再計算して一致させる（外貨混在時は `amount_jpy` またはイベント主通貨換算値を使用）。 |
+
+- **外貨円換算列の統一運用**：外貨を含む記録を円ベースで横断集計できるよう、`expenses.amount_jpy` に加え、`events.total_cost_jpy`（`currency = 'JPY'` 時は `NULL` または `total_cost` と同額）および `gifts.cost_jpy`（お土産外貨の円換算額）を配置します。
+- **金額 `REAL` 格納と丸め誤差防止規約**：DB 格納型は各通貨の小数桁差（JPY の 0 桁、USD/EUR の 2 桁、一部通貨の 3 桁等）を柔軟に扱うため `REAL` を維持します。一方で、Rust 側での金額合算、差額（「その他（未内訳）」）算出、および超過判定（`total_cost < SUM(expenses)`）においては、**固定小数点演算（`rust_decimal` 等）または微小イプシロン比較規約**を適用し、浮動小数点丸め誤差による誤警告・誤差表示を構造的に防止します。
 
 ### 3.7 曖昧日時・タイムゾーン・UTCソート列規約
 
@@ -279,6 +283,7 @@ Tauri のアプリデータディレクトリ配下において、ビルド種�
 > [!NOTE]
 > `*_local` に `'2020-winter'` のように季節トークンを非破壊で保持しているため、将来的にアプリ設定で「冬の基準月を12月／1月切替」（`DB-TBD-01`）を導入しても、`*_local` を読み直して `*_utc` のみを安全に一括再計算できます。
 > また、海外旅行等で「深夜0時跨ぎ」が起きても、カレンダー表示・日付グループ化には `*_local` を用い、全イベント横断の時系列ソートには `*_utc` を用いることで、日付ズレと時系列破綻を同時に防ぎます。
+> さらに、DB レベルの日時整合性保証として、`events`・`timeline_items` 双方に `CHECK (end_at_local IS NULL OR end_precision IS NOT NULL)`（終了現地日時が設定されているのに終了精度が `NULL` となる不整合の禁止）および `CHECK (start_at_utc IS NULL OR end_at_utc IS NULL OR start_at_utc <= end_at_utc)`（開始・終了 UTC の逆転禁止）を付与します。
 
 ### 3.8 県跨ぎ・海外対応と経県値（6段階滞在深度）の算出規約
 
@@ -304,12 +309,20 @@ Tauri のアプリデータディレクトリ配下において、ビルド種�
 任意の地域 $r$（初期運用では都道府県単位 `(country_code='JP', pref_code)`、将来は市区町村単位 `mncpl_code` へ拡張）に対する現在の滞在深度 $D(r)$ は、有効（`deleted_at IS NULL`）な以下3系統の最大値として動的算出します。
 
 $$
-D(r) = \max\Big(\, 0,\; D_{\text{event\_regions}}(r),\; D_{\text{timeline}}(r),\; D_{\text{override}}(r) \,\Big)
+D(r) = \max\Big(\, 0,\; D_{\text{event\_regions}}(r),\; D_{\text{timeline}}(r),\; D_{\text{baseline}}(r) \,\Big)
 $$
 
 1. **$D_{\text{event\_regions}}(r)$**：有効な `events` に紐づく `event_regions.stay_depth` の最大値。
 2. **$D_{\text{timeline}}(r)$**：有効な `events` 配下の有効な `timeline_items` が参照する `places`（`country_code` / `pref_code` / `mncpl_code` が $r$ に一致）からの最大値。`timeline_items.stay_depth` が明示設定されていればその値、未設定時は `item_type` の既定値（`lodging` → `4`、`visit` → `3`、`transport` → `1`）を適用。
-3. **$D_{\text{override}}(r)$**：有効な `region_overrides.stay_depth`（LocusLog導入前の居住歴・過去宿泊歴等の手動ベースライン）の最大値。
+3. **$D_{\text{baseline}}(r)$**：有効な `region_baselines.stay_depth`（LocusLog 導入前の居住歴・過去宿泊歴等の手動ベースライン）の最大値。上式は3系統の $\max$ で評価されるため、実態は記録値の上書き（override）ではなく**下限ベースライン**（`stay_depth = 0` を登録しても記録由来の深度を下げられない）として機能します。
+
+### 3.9 代表気象スナップショットと外部APIキャッシュの役割分離
+
+天気・気温と満足度等の統計相関解析（`04_analytics_math.md`）および完全なデータ移植性（標準 JSON エクスポート）を両立するため、気象データの保持責務を **`events`（代表気象スナップショット）** と **`weather_cache`（外部 API レスポンスキャッシュ）** へ明確に分離します。
+
+- **`events` 側（代表気象スナップショット・標準 JSON 出力対象）**：Open-Meteo 等から取得してイベントへ確定適用した代表気象数値（`weather_code`, `temp_max_c`, `temp_min_c`, `temp_mean_c`, `precipitation_mm`）は、`weather_summary` と合わせて `events` テーブルへスナップショット保存し、**標準 JSON エクスポート対象に含めます**。これにより、外部キャッシュを削除・移行した後も統計相関解析と履歴再現性を失いません。
+- **`weather_cache` 側（純粋な外部 API キャッシュ・標準 JSON 出力対象外）**：`weather_cache` は粗丸め座標・日付単位の純粋な外部 API レスポンスキャッシュに専念させ、引き続き標準 JSON 出力対象外とします。
+- **複数日旅行の日別詳細天気への将来拡張**：初期実装（`v0.1.0`）ではイベント単位の代表気象スナップショットを `events` へ保持します。将来、複数日旅行の日別詳細天気が必要になった場合は、Forward-only マイグレーションにより `event_weather` テーブルを非破壊追加できる設計とします。
 
 ---
 
@@ -321,15 +334,15 @@ $$
   - `created_at TEXT NOT NULL`：作成日時（UTC ISO 8601 `YYYY-MM-DDTHH:MM:SS.sssZ`）
   - `updated_at TEXT NOT NULL`：最終更新日時（UTC ISO 8601 `YYYY-MM-DDTHH:MM:SS.sssZ`）
   - `deleted_at TEXT`：論理削除日時（有効時は `NULL`、ゴミ箱移動時は UTC ISO 8601 `Z` 文字列）
-- **部分一意インデックス規約**：論理削除されたレコードがゴミ箱に残っている状態で、ユーザーが同名カテゴリ・同名タグ・同一ファイルハッシュ・新規オーナー等を再登録した際に一意制約違反で衝突するのを防ぐため、論理削除対象テーブルの `UNIQUE` 制約は**すべて `WHERE deleted_at IS NULL` 付きの部分一意インデックス**として定義します。
+- **部分一意インデックス規約**：論理削除されたレコードがゴミ箱に残っている状態で、ユーザーが同名カテゴリ・同名タグ・同一ファイルハッシュ・新規オーナー等を再登録した際に一意制約違反で衝突するのを防ぐため、論理削除対象テーブルの `UNIQUE` 制約は**すべて `WHERE deleted_at IS NULL` 付きの部分一意インデックス**として定義します（ゴミ箱復元時の衝突解決ルールは `4.2` を参照）。
 - **イベント論理削除時の子レコード復元保全**：`events` をゴミ箱へ移動する際は `events.deleted_at` のみを設定し、配下子レコード（`timeline_items`, `expenses`, `gifts`, `packing_items`）の `deleted_at` は上書きしません。これにより、イベントをゴミ箱から復元した際、元々有効だった子レコードのみがそのまま復元され、イベント削除以前から個別に削除済みだった子レコードが誤復活する事故を防ぎます。
 
-### 4.2 ゴミ箱の自動スイープ・参照中マスタ保護・物理削除カスケード規約
+### 4.2 ゴミ箱の自動スイープ・参照中マスタ保護・復元衝突解決・物理削除カスケード規約
 
 #### 自動スイープ（PCアプリ起動時）
 1. PCアプリ起動時（マイグレーション完了後）にバックグラウンド処理として自動スイープを実行し、実行時刻を `app_meta['last_trash_sweep_at']` へ記録します。
 2. 既定では **`deleted_at` から30日以上経過** した以下のレコードを自動物理削除します（保持日数の変更・OFF設定は `DB-TBD-02`）。
-   - 通常記録：`events`（配下従属テーブルは `ON DELETE CASCADE` で自動消去）、個別削除された `timeline_items`, `expenses`, `gifts`, `packing_items`, `region_overrides`
+   - 通常記録：`events`（配下従属テーブルは `ON DELETE CASCADE` で自動消去）、個別削除された `timeline_items`, `expenses`, `gifts`, `packing_items`, `region_baselines`
    - 未参照マスタ：有効な過去記録から一切参照されていない `places`, `persons`（`is_owner = 0` のみ）, `categories`, `tags`, `media_assets`（物理削除時に対象の `managed` 原本ファイル・サムネイルもディスクから削除）
 3. **参照中マスタの自動削除保護**：有効な過去記録（`events.deleted_at IS NULL`）から参照されている **`places`**（`timeline_items.place_id` または `gifts.purchased_place_id` から参照）および **`persons`**（`event_participants.person_id` または `gifts.recipient_person_id` から参照、または `is_owner = 1`）は、30日を経過しても**自動物理削除の対象外として保護**し、ゴミ箱に「参照中のため保護」として保持します。
 
@@ -342,6 +355,16 @@ $$
      - Step 2：マスタ行を物理 `DELETE` する（外部キーの `ON DELETE SET NULL` により紐づけIDのみが `NULL` となり、過去イベント本体は破壊されない）。
      - Step 3：影響を受けた `event_id` に対して `rebuild_event_fts` を実行する。
 - ※`is_owner = 1` のオーナー行は原則として完全削除不可（別人物へのオーナー切替後のみ削除可）とする。
+
+#### ゴミ箱復元時の部分一意インデックス衝突解決ルール
+論理削除後に同名・同一キーの有効レコードを新規作成した状態で、ゴミ箱から旧レコードを復元（`deleted_at = NULL` へ更新）しようとすると、部分一意インデックス（`WHERE deleted_at IS NULL`）と衝突します。対象テーブル別に以下の解決規約を適用します。
+
+| 対象テーブル（衝突キー） | 衝突時の処理規約 |
+| :--- | :--- |
+| **`categories`**（`name` / `slug`）<br>**`tags`**（`name`） | 復元をエラー通知し、UI 上で **「別名（別スラッグ）へリネームして復元する」** か **「既存マスタと統合する」** かを選択案内する。 |
+| **`media_assets`**（`storage_mode = 'managed'` の `content_hash`） | 同一原本ハッシュの有効行が既に存在するため、重複実体を復活させず、**既存有効 `media_assets` への統合（紐づけ付け替え）または復元スキップ**として安全に扱う。 |
+| **`persons`**（`is_owner = 1`） | 既に別の有効オーナーが存在するため、復元対象は **`is_owner = 0`（通常人物）へ降格して復元する**旨をユーザーへ明示確認のうえ実行する。 |
+| **`region_baselines`**（同一地域キー） | 復元をエラー通知し、UI 上で **「既存のベースラインを維持する」** か **「既存ベースラインの滞在深度・メモを復元対象の値で更新する」** かを選択案内する。 |
 
 #### 物理削除カスケード規約（`ON DELETE` 一覧）
 
@@ -382,11 +405,12 @@ $$
 - **検索対象カラムの限定**：人間が検索する文章のみを格納します（イベントタイトル、広域エリア、概要・感想・改善点・服装・ニュースメモ、タイムラインのタイトル・場所名・メモ、同行者・お土産相手名、お土産品名、持ち物名、タグ名）。UUID・数値ID・JSONキー名・EXIF機種ダンプ等のノイズは含めません。
 - **ハイブリッド検索とページング**：
   - **検索語が3文字以上**：`search_fts` に対して FTS5 `MATCH`（`bm25(search_fts)` による関連度順または日時順）を実行し、`LIMIT / OFFSET`（またはキーセット）ページングで返す。
-  - **検索語が1〜2文字**：`trigram` トークナイザは最小3文字単位のため、Rust 検索サービス側で対象テキスト列に対する `LIKE '%query%' ESCAPE '\'` 検索へ自動フォールバックし、同様に `LIMIT` ページングを適用する。
-  - 複数語（スペース区切り AND 検索）の場合は、3文字以上の語を FTS5 で絞り込んだうえで1〜2文字の語を追加フィルタする。
+  - **検索語が1〜2文字**：`trigram` トークナイザは最小3文字単位のため、複数テーブルへ多段 JOIN して `LIKE` するのではなく、**`search_fts` 仮想テーブルの集約テキスト列（`title`, `area_label`, `body_text`, `places_text`, `people_text`, `tags_text`）に対して `LIKE '%query%' ESCAPE '\'` を実行する方式**へ自動フォールバックし、同様に `LIMIT` ページングを適用する。また、全角／半角および英字大小の表記ゆれを吸収するため、`rebuild_event_fts` でのインデックス格納時と検索クエリ発行時の双方で **Rust 側にて Unicode NFKC 正規化・大文字小文字統一** を適用する。
+    - **設計理由**：フォールバック先を `search_fts` 集約列へ統一することで、3文字以上（FTS5 `MATCH`）と1〜2文字（`LIKE`）の**検索対象範囲が完全一致**し、多段 JOIN に伴う重複排除や検索対象追加時のクエリ分岐漏れを防いでクエリ構造を大幅に単純化できるため。
+  - 複数語（スペース区切り AND 検索）の場合は、3文字以上の語を FTS5 `MATCH` で絞り込んだうえで、1〜2文字の語を同一 `search_fts` 行の集約テキスト列に対する `LIKE` 条件で追加フィルタする。
 - **Rust トランザクション内同期（トリガー不採用）**：
   - 複数テーブル（`events`, `timeline_items`, `places`, `persons`, `tags`, `gifts`, `packing_items`）にまたがる文章を1イベント行へ集約するため、複雑な SQLite トリガー群は不採用とします。
-  - 代わりに、イベントまたは関連レコードの追加・更新・論理削除・復元を行うすべての書き込みコマンドにおいて、**同一トランザクション内で Rust 共通関数 `rebuild_event_fts(tx, event_id)` を呼び出し**、対象 `event_id` の `search_fts` 行を削除→最新集約テキストで再挿入（イベントが論理削除済みなら削除のみ）します。
+  - 代わりに、イベントまたは関連レコードの追加・更新・論理削除・復元を行うすべての書き込みコマンドにおいて、**同一トランザクション内で Rust 共通関数 `rebuild_event_fts(tx, event_id)` を呼び出し**、対象 `event_id` の `search_fts` 行を削除→NFKC正規化・大文字小文字統一を施した最新集約テキストで再挿入（イベントが論理削除済みなら削除のみ）します。
   - マスタ名称（`places.name`, `persons.display_name`, `tags.name`）を変更した場合は、影響を受ける有効イベント一覧を同一トランザクション内で取得して `rebuild_event_fts` を実行します。
 - **手動全再構築**：設定画面に「検索インデックス全再構築（`rebuild_all_fts`）」機能を備え、インポート後や将来の検索対象追加時にも一括再生成できるようにします。
 
@@ -541,7 +565,7 @@ erDiagram
 ```
 
 > [!NOTE]
-> 上記ER図に含まれない独立系テーブルとして、`region_overrides`（経県値の手動ベースライン）、`weather_cache`（座標丸め＋日付キーの独立キャッシュ）、`search_fts`（イベント単位集約のFTS5仮想テーブル）、`schema_migrations`・`app_meta`（システム管理テーブル）が存在します。
+> 上記ER図に含まれない独立系テーブルとして、`region_baselines`（経県値の手動ベースライン）、`weather_cache`（座標丸め＋日付キーの独立キャッシュ）、`search_fts`（イベント単位集約のFTS5仮想テーブル）、`schema_migrations`・`app_meta`（システム管理テーブル）が存在します。
 
 ---
 
@@ -552,7 +576,7 @@ erDiagram
 | 分類 | No. | 物理名 | 論理名 | `STRICT` | 論理削除 | JSON出力 | 主な役割 |
 | :--- | :---: | :--- | :--- | :---: | :---: | :---: | :--- |
 | コア記録 | 1 | `categories` | カテゴリマスタ | ○ | ○ | 対象 | イベント分類・初期ONモジュール定義 |
-| コア記録 | 2 | `events` | イベント記録 | ○ | ○ | 対象 | 全出来事の親記録（2段階入力・主観スコア・総額） |
+| コア記録 | 2 | `events` | イベント記録 | ○ | ○ | 対象 | 全出来事の親記録（2段階入力・主観スコア・総額・代表気象スナップショット） |
 | コア記録 | 3 | `timeline_items` | タイムライン明細 | ○ | ○ | 対象 | 訪問・宿泊・移動・メモの時系列明細（0..N） |
 | コア記録 | 4 | `tags` | タグマスタ | ○ | ○ | 対象 | 横断分類用自由タグ |
 | コア記録 | 5 | `event_tags` | イベント×タグ | ○ | － | 対象 | イベントとタグの多対多紐づけ |
@@ -560,11 +584,11 @@ erDiagram
 | 共通マスタ | 7 | `event_participants` | イベント同行者 | ○ | － | 対象 | イベントへの同行者紐づけ（直打ち残存対応） |
 | 共通マスタ | 8 | `places` | 場所マスタ | ○ | ○ | 対象 | 物理スポット・座標・マスク半径・施設スペック |
 | 拡張・地域 | 9 | `event_regions` | イベント訪問地域 | ○ | － | 対象 | 県跨ぎ・海外エリア紐づけと滞在深度 |
-| 拡張・地域 | 10 | `region_overrides` | 経県値手動ベースライン | ○ | ○ | 対象 | 記録外（過去居住歴等）の最低滞在深度設定 |
+| 拡張・地域 | 10 | `region_baselines` | 経県値手動ベースライン | ○ | ○ | 対象 | 記録外（過去居住歴等）の最低滞在深度設定 |
 | 拡張・地域 | 11 | `expenses` | 費用明細 | ○ | ○ | 対象 | 費目別の支出明細（イベント／タイムライン紐づけ） |
 | 拡張・地域 | 12 | `gifts` | お土産メモ | ○ | ○ | 対象 | 渡した／もらったお土産と人物・場所紐づけ |
 | 拡張・地域 | 13 | `packing_items` | 持ち物リスト | ○ | ○ | 対象 | 持参物・役立ち度の振り返り明細 |
-| キャッシュ | 14 | `weather_cache` | 過去天気キャッシュ | ○ | － | **除外** | Open-Meteo等の過去天気ローカルキャッシュ |
+| キャッシュ | 14 | `weather_cache` | 過去天気キャッシュ | ○ | － | **除外** | Open-Meteo等の純粋な外部APIレスポンスキャッシュ（イベント確定値は `events` へ保存） |
 | メディア | 15 | `media_assets` | 汎用メディアマスタ | ○ | ○ | 対象 | DB外ファイルメタ・BLAKE3・EXIF非破壊補正 |
 | メディア | 16 | `event_media` | イベント×メディア | ○ | － | 対象 | イベント／明細へのメディア添付と用途ロール |
 | 仮想検索 | 17 | `search_fts` | 全文検索インデックス | －(FTS5) | － | **除外** | 日本語全文検索用 FTS5 `trigram` 仮想テーブル |
@@ -615,9 +639,15 @@ erDiagram
 | `cost_mode` | `TEXT` | 不可 | `'manual'`, `IN ('manual', 'sum_expenses')` | 総額算出モード |
 | `total_cost` | `REAL` | 可 | `>= 0` | 総費用（`sum_expenses`時は明細合計を同期保持） |
 | `currency` | `TEXT` | 不可 | `'JPY'` | 主通貨コード（ISO 4217） |
+| `total_cost_jpy` | `REAL` | 可 | `>= 0` | 外貨イベントの横断円集計用（`currency = 'JPY'` 時は `NULL` または同額） |
 | `distance_km` | `REAL` | 可 | `>= 0` | 総移動距離（km） |
 | `steps` | `INTEGER` | 可 | `>= 0` | 歩数 |
 | `weather_summary` | `TEXT` | 可 | `NULL` | 天気メモ・手動上書き要約 |
+| `weather_code` | `INTEGER` | 可 | `NULL` | 代表気象スナップショット：WMO 天気コード |
+| `temp_max_c` | `REAL` | 可 | `NULL` | 代表気象スナップショット：最高気温（℃） |
+| `temp_min_c` | `REAL` | 可 | `NULL` | 代表気象スナップショット：最低気温（℃） |
+| `temp_mean_c` | `REAL` | 可 | `NULL` | 代表気象スナップショット：平均気温（℃） |
+| `precipitation_mm` | `REAL` | 可 | `>= 0` | 代表気象スナップショット：降水量（mm） |
 | `outfit_memo` | `TEXT` | 可 | `NULL` | 服装メモ |
 | `news_memo` | `TEXT` | 可 | `NULL` | 当時の主なニュースメモ |
 | `summary` | `TEXT` | 可 | `NULL` | 一言メモ・概要 |
@@ -629,7 +659,9 @@ erDiagram
 | `updated_at` | `TEXT` | 不可 | UTC ISO 8601 `Z` | 更新日時 |
 | `deleted_at` | `TEXT` | 可 | `NULL` | 論理削除日時 |
 
+- **テーブル制約**：`CHECK (end_at_local IS NULL OR end_precision IS NOT NULL)`（終了現地日時設定時の終了精度 `NULL` 禁止）、`CHECK (start_at_utc IS NULL OR end_at_utc IS NULL OR start_at_utc <= end_at_utc)`（開始・終了 UTC 逆転禁止）
 - **主要インデックス**：`idx_events_start_utc (start_at_utc DESC) WHERE deleted_at IS NULL`、`idx_events_status_start (record_status, start_at_utc DESC) WHERE deleted_at IS NULL`、`idx_events_category (category_id) WHERE deleted_at IS NULL`、`idx_events_deleted_at (deleted_at) WHERE deleted_at IS NOT NULL`
+- **注記**：代表気象スナップショット5列は標準 JSON エクスポート対象に含める。将来、複数日旅行の日別詳細天気が必要になった場合は Forward-only マイグレーションで `event_weather` テーブルを非破壊追加する（`3.9` 参照）。
 
 #### 3. `timeline_items`（タイムライン／訪問明細）
 | カラム名 | 型 | NULL | 既定値・制約 | 説明 |
@@ -660,6 +692,7 @@ erDiagram
 | `updated_at` | `TEXT` | 不可 | UTC ISO 8601 `Z` | 更新日時 |
 | `deleted_at` | `TEXT` | 可 | `NULL` | 論理削除日時 |
 
+- **テーブル制約**：`CHECK (end_at_local IS NULL OR end_precision IS NOT NULL)`（終了現地日時設定時の終了精度 `NULL` 禁止）、`CHECK (start_at_utc IS NULL OR end_at_utc IS NULL OR start_at_utc <= end_at_utc)`（開始・終了 UTC 逆転禁止）
 - **主要インデックス**：`idx_timeline_event_order (event_id, start_at_utc, sort_order) WHERE deleted_at IS NULL`、`idx_timeline_place (place_id) WHERE place_id IS NOT NULL AND deleted_at IS NULL`、`idx_timeline_deleted_at (deleted_at) WHERE deleted_at IS NOT NULL`
 
 #### 4. `tags`（タグマスタ）
@@ -764,7 +797,7 @@ erDiagram
 
 - **主要インデックス**：`idx_event_regions_event (event_id)`、`idx_event_regions_code (country_code, pref_code, mncpl_code)`、`uq_event_regions_target (event_id, country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, ''))`
 
-#### 10. `region_overrides`（経県値 手動ベースライン）
+#### 10. `region_baselines`（経県値 手動ベースライン）
 | カラム名 | 型 | NULL | 既定値・制約 | 説明 |
 | :--- | :--- | :---: | :--- | :--- |
 | `id` | `TEXT` | 不可 | `PRIMARY KEY` | UUIDv7 |
@@ -772,13 +805,13 @@ erDiagram
 | `pref_code` | `TEXT` | 可 | `NULL` | JIS 2桁都道府県コード |
 | `mncpl_code` | `TEXT` | 可 | `NULL` | 総務省5桁市区町村コード（初期任意） |
 | `subdivision_label` | `TEXT` | 可 | `NULL` | 海外の州・都市名等補助表記 |
-| `stay_depth` | `INTEGER` | 不可 | `0 <= v <= 5` | 手動ベースライン滞在深度（`0`〜`5`） |
+| `stay_depth` | `INTEGER` | 不可 | `0 <= v <= 5` | 手動ベースライン滞在深度（`0`〜`5`、下限値） |
 | `note` | `TEXT` | 可 | `NULL` | 根拠メモ（例：「大学時代居住」「幼少期宿泊」） |
 | `created_at` | `TEXT` | 不可 | UTC ISO 8601 `Z` | 作成日時 |
 | `updated_at` | `TEXT` | 不可 | UTC ISO 8601 `Z` | 更新日時 |
 | `deleted_at` | `TEXT` | 可 | `NULL` | 論理削除日時 |
 
-- **主要インデックス**：`uq_region_overrides_area (country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, '')) WHERE deleted_at IS NULL`
+- **主要インデックス**：`uq_region_baselines_area (country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, '')) WHERE deleted_at IS NULL`
 
 #### 11. `expenses`（費用明細）
 | カラム名 | 型 | NULL | 既定値・制約 | 説明 |
@@ -812,6 +845,7 @@ erDiagram
 | `quantity` | `INTEGER` | 不可 | `1`, `>= 1` | 個数 |
 | `cost` | `REAL` | 可 | `>= 0` | 参考金額 |
 | `currency` | `TEXT` | 不可 | `'JPY'` | 通貨コード |
+| `cost_jpy` | `REAL` | 可 | `>= 0` | お土産外貨の円換算額（`currency = 'JPY'` 時は `NULL` または同額） |
 | `purchased_place_id` | `TEXT` | 可 | `FK -> places(id) ON DELETE SET NULL` | 購入場所マスタ参照（任意） |
 | `purchased_place_raw` | `TEXT` | 可 | `NULL` | 購入場所直打ち名・スナップショット |
 | `reaction_memo` | `TEXT` | 可 | `NULL` | 相手の反応・メモ |
@@ -858,6 +892,7 @@ erDiagram
 | `expires_at` | `TEXT` | 可 | `NULL` | 再取得目安（確定過去日は `NULL`＝無期限） |
 
 - **主要インデックス**：`uq_weather_cache_key (provider, lat_rounded, lon_rounded, target_date, timezone)`
+- **役割境界**：本テーブルは純粋な外部 API レスポンスキャッシュに専念させ、標準 JSON 出力対象外とする。イベントへ確定適用した代表気象数値は `events` 側のスナップショット5列へ保存して標準 JSON へ含める（将来の日別詳細天気は Forward-only マイグレーションで `event_weather` を追加想定）。
 
 ---
 
@@ -920,7 +955,7 @@ erDiagram
 | `people_text` | 索引対象 | 紐づく `persons.display_name/nickname` および `*_name_raw` |
 | `tags_text` | 索引対象 | 紐づく `tags.name` および `categories.name` |
 
-- トークナイザ：`tokenize = 'trigram'`（更新は Rust 側 `rebuild_event_fts` にて実施）。
+- トークナイザ：`tokenize = 'trigram'`（更新は Rust 側 `rebuild_event_fts` にて NFKC 正規化・大文字小文字統一を適用して実施。検索語が 1〜2 文字のフォールバック時も本仮想テーブルの集約テキスト列に対して `LIKE '%query%' ESCAPE '\'` を実行する）。
 
 #### 18. `schema_migrations`（スキーママイグレーション履歴）
 | カラム名 | 型 | NULL | 既定値・制約 | 説明 |
@@ -940,7 +975,7 @@ erDiagram
 
 #### 参照用静的コード表マスタの位置づけ
 - 国（ISO 3166-1 alpha-2）、都道府県（JIS 2桁：47件）、全国市区町村（総務省5桁：約1,900自治体・約150KB）の名称・読み・地方区分マスタは、ユーザーデータDBへ都度コピーせず **アプリ同梱の読取専用静的コード表** として位置づけます。
-- DBテーブル側（`places`, `event_regions`, `region_overrides`）はコード文字列のみを保持することで、データ肥大化と標準JSONエクスポート時の冗長出力を防ぎます（格納形態：読取専用SQLiteテーブル vs 静的JSONアセットの選定および自治体合併時の運用は `DB-TBD-03`）。
+- DBテーブル側（`places`, `event_regions`, `region_baselines`）はコード文字列のみを保持することで、データ肥大化と標準JSONエクスポート時の冗長出力を防ぎます（格納形態：読取専用SQLiteテーブル vs 静的JSONアセットの選定および自治体合併時の運用は `DB-TBD-03`）。
 
 ---
 
@@ -948,7 +983,7 @@ erDiagram
 
 ```sql
 -- ============================================================================
--- LocusLog Initial Schema (v0.1 / STRICT + Partial Unique Indexes + FTS5)
+-- LocusLog Initial Schema (v0.2 / STRICT + Partial Unique Indexes + FTS5)
 -- 接続時に必須実行:
 --   PRAGMA journal_mode = WAL;
 --   PRAGMA foreign_keys = ON;
@@ -998,9 +1033,15 @@ CREATE TABLE events (
                              CHECK (cost_mode IN ('manual', 'sum_expenses')),
     total_cost       REAL    CHECK (total_cost IS NULL OR total_cost >= 0),
     currency         TEXT    NOT NULL DEFAULT 'JPY',
+    total_cost_jpy   REAL    CHECK (total_cost_jpy IS NULL OR total_cost_jpy >= 0),
     distance_km      REAL    CHECK (distance_km IS NULL OR distance_km >= 0),
     steps            INTEGER CHECK (steps IS NULL OR steps >= 0),
     weather_summary  TEXT,
+    weather_code     INTEGER,
+    temp_max_c       REAL,
+    temp_min_c       REAL,
+    temp_mean_c      REAL,
+    precipitation_mm REAL    CHECK (precipitation_mm IS NULL OR precipitation_mm >= 0),
     outfit_memo      TEXT,
     news_memo        TEXT,
     summary          TEXT,
@@ -1011,7 +1052,9 @@ CREATE TABLE events (
     custom_attrs     TEXT    CHECK (custom_attrs IS NULL OR (json_valid(custom_attrs) AND json_type(custom_attrs) = 'object')),
     created_at       TEXT    NOT NULL,
     updated_at       TEXT    NOT NULL,
-    deleted_at       TEXT
+    deleted_at       TEXT,
+    CHECK (end_at_local IS NULL OR end_precision IS NOT NULL),
+    CHECK (start_at_utc IS NULL OR end_at_utc IS NULL OR start_at_utc <= end_at_utc)
 ) STRICT;
 
 CREATE INDEX idx_events_start_utc    ON events(start_at_utc DESC) WHERE deleted_at IS NULL;
@@ -1070,7 +1113,9 @@ CREATE TABLE timeline_items (
     custom_attrs    TEXT    CHECK (custom_attrs IS NULL OR (json_valid(custom_attrs) AND json_type(custom_attrs) = 'object')),
     created_at      TEXT    NOT NULL,
     updated_at      TEXT    NOT NULL,
-    deleted_at      TEXT
+    deleted_at      TEXT,
+    CHECK (end_at_local IS NULL OR end_precision IS NOT NULL),
+    CHECK (start_at_utc IS NULL OR end_at_utc IS NULL OR start_at_utc <= end_at_utc)
 ) STRICT;
 
 CREATE INDEX idx_timeline_event_order ON timeline_items(event_id, start_at_utc, sort_order) WHERE deleted_at IS NULL;
@@ -1134,7 +1179,7 @@ CREATE TABLE event_participants (
 CREATE UNIQUE INDEX uq_event_participants_pair ON event_participants(event_id, person_id) WHERE person_id IS NOT NULL;
 CREATE INDEX idx_event_participants_person     ON event_participants(person_id) WHERE person_id IS NOT NULL;
 
--- 9. event_regions & 10. region_overrides
+-- 9. event_regions & 10. region_baselines
 CREATE TABLE event_regions (
     id                TEXT    PRIMARY KEY,
     event_id          TEXT    NOT NULL REFERENCES events(id) ON DELETE CASCADE,
@@ -1153,7 +1198,7 @@ CREATE INDEX idx_event_regions_code  ON event_regions(country_code, pref_code, m
 CREATE UNIQUE INDEX uq_event_regions_target
     ON event_regions(event_id, country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, ''));
 
-CREATE TABLE region_overrides (
+CREATE TABLE region_baselines (
     id                TEXT    PRIMARY KEY,
     country_code      TEXT    NOT NULL DEFAULT 'JP',
     pref_code         TEXT,
@@ -1166,8 +1211,8 @@ CREATE TABLE region_overrides (
     deleted_at        TEXT
 ) STRICT;
 
-CREATE UNIQUE INDEX uq_region_overrides_area
-    ON region_overrides(country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, ''))
+CREATE UNIQUE INDEX uq_region_baselines_area
+    ON region_baselines(country_code, COALESCE(pref_code, ''), COALESCE(mncpl_code, ''), COALESCE(subdivision_label, ''))
     WHERE deleted_at IS NULL;
 
 -- 11. expenses
@@ -1202,6 +1247,7 @@ CREATE TABLE gifts (
     quantity            INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),
     cost                REAL    CHECK (cost IS NULL OR cost >= 0),
     currency            TEXT    NOT NULL DEFAULT 'JPY',
+    cost_jpy            REAL    CHECK (cost_jpy IS NULL OR cost_jpy >= 0),
     purchased_place_id  TEXT    REFERENCES places(id) ON DELETE SET NULL,
     purchased_place_raw TEXT,
     reaction_memo       TEXT,
@@ -1360,7 +1406,7 @@ CREATE TABLE app_meta (
   - `places` / `persons` / `tags` / `media_assets` のように複数イベントから共有参照されるマスタを重複展開せずにそのまま UUIDv7 参照で表現でき、再インポート時の完全可逆性（ラウンドトリップ保証）が高い。
   - SQLite テーブル構造と 1対1 で対応するため、マイグレータ・検証・差分比較の実装が簡潔かつ堅牢になる。
 - **正本から除外するテーブル**：
-  - **`weather_cache`**：外部APIから再取得可能なローカルキャッシュのため除外。
+  - **`weather_cache`**：外部APIから再取得可能な純粋なローカルレスポンスキャッシュのため除外（イベントへ確定適用した代表気象数値は `events` 側のスナップショット列として標準JSON出力に含まれる）。
   - **`search_fts`**：インポート後に `rebuild_all_fts` で完全再構築可能な派生索引のため除外。
   - **`schema_migrations` / `app_meta`**：ローカルDB固有の物理管理情報のため除外（スキーマ版数は JSON 外枠 Envelope の `schema_version` で管理）。
 
@@ -1473,9 +1519,15 @@ CREATE TABLE app_meta (
         "cost_mode": "manual",
         "total_cost": 48000,
         "currency": "JPY",
+        "total_cost_jpy": 48000,
         "distance_km": 920.5,
         "steps": 28400,
         "weather_summary": "晴れ時々曇り",
+        "weather_code": 2,
+        "temp_max_c": 19.4,
+        "temp_min_c": 8.2,
+        "temp_mean_c": 13.8,
+        "precipitation_mm": 0.0,
         "outfit_memo": "薄手ジャケット",
         "news_memo": null,
         "summary": "桜満開で快適だった",
@@ -1517,9 +1569,28 @@ CREATE TABLE app_meta (
         "updated_at": "2026-04-05T12:00:00.000Z"
       }
     ],
-    "region_overrides": [],
+    "region_baselines": [],
     "expenses": [],
-    "gifts": [],
+    "gifts": [
+      {
+        "id": "019628a0-3000-7000-8000-000000000001",
+        "event_id": "019628a0-1000-7000-8000-000000000001",
+        "recipient_person_id": null,
+        "recipient_name_raw": "家族",
+        "item_name": "生八ッ橋",
+        "direction": "given",
+        "quantity": 1,
+        "cost": 1200,
+        "currency": "JPY",
+        "cost_jpy": 1200,
+        "purchased_place_id": null,
+        "purchased_place_raw": "京都駅",
+        "reaction_memo": "好評だった",
+        "created_at": "2026-04-05T12:00:00.000Z",
+        "updated_at": "2026-04-05T12:00:00.000Z",
+        "deleted_at": null
+      }
+    ],
     "packing_items": [],
     "media_assets": [],
     "event_media": []
@@ -1544,7 +1615,7 @@ CREATE TABLE app_meta (
 ### 6.5 インポート・エクスポート時の整合性ルール
 
 1. **投入順序（FK解決順）**：インポート時は単一トランザクション内で、親テーブルから順に投入する。
-   - 第1段：`categories`, `tags`, `persons`, `places`, `media_assets`, `region_overrides`
+   - 第1段：`categories`, `tags`, `persons`, `places`, `media_assets`, `region_baselines`
    - 第2段：`events`
    - 第3段：`timeline_items`, `event_tags`, `event_participants`, `event_regions`
    - 第4段：`expenses`, `gifts`, `packing_items`, `event_media`
@@ -1563,7 +1634,7 @@ CREATE TABLE app_meta (
 
 ## 7. 未確定事項・今後の設計フェーズで決定する項目（`DB-TBD` 一覧）
 
-以下の項目は `v0.1` 時点で意図的に決め打ちせず、該当フェーズまたは後続設計書にて確定します。
+以下の項目は `v0.2` 時点で意図的に決め打ちせず、該当フェーズまたは後続設計書にて確定します。
 
 | ID | 未確定項目（DB-TBD） | 関連上位TBD | 策定予定先／フェーズ | 現時点の暫定方針・前提 |
 | :---: | :--- | :---: | :--- | :--- |
@@ -1576,4 +1647,4 @@ CREATE TABLE app_meta (
 | **DB-TBD-07** | 将来の PWA（`@sqlite.org/sqlite-wasm` OPFS）＋ Google Drive `appDataFolder` における追記型差分ログ（Delta Log / HLC）同期プロトコル詳細 | `TBD-02` | Webアプリ（PWA）設計フェーズ | 全ユーザーデータテーブルの UUIDv7 主キー・UTCメタカラム・論理削除設計を同期基盤として流用する。 |
 | **DB-TBD-08** | SQLCipher 暗号化設定・鍵導出・鍵管理・ZIPバンドル暗号化・バックアップ世代管理の詳細 | `TBD-03` | `03_security_backup.md` | 本文書では SQLCipher 互換の `TEXT` JSON と ZIP 論理構造（`data.json`＋`media/`）を前提として確保済み。 |
 | **DB-TBD-09** | 外部取り込み用ネスト型変換IFの詳細（将来の旅行計画・しおり連携およびAIコピペ取り込み連携） | `TBD-06` / `TBD-11` | 外部連携／しおり設計フェーズ | 標準JSON正本（フラット正規化型）は歪めず、別変換IFアダプタとして疎結合分離する。 |
-| **DB-TBD-10** | 外部フォルダ直接参照モード（`storage_mode = 'external'`）時の移動ファイル自動修復ロジック（BLAKE3照合）、大容量動画ファイルの対応是非、場所マスタの Wishlist（行きたい）フラグ仕様 | `TBD-10` / `TBD-12` | 後続設計（`02`改訂／`03`／`screens/`） | 初期実装は `storage_mode = 'managed'`・画像/PDF/その他のみ。将来拡張を見据えて `storage_mode` 列は確保済み。 |
+| **DB-TBD-10** | 外部フォルダ直接参照モード（`storage_mode = 'external'`）時の移動ファイル自動修復ロジック（BLAKE3照合）、大容量動画ファイルの対応是非、場所マスタの Wishlist（行きたい）フラグ仕様 | `TBD-10` / `TBD-12` | 後続設計（`02`改訂／`03`／`screens/`） | 初期実装は `storage_mode = 'managed'`・画像/PDF/その他のみ。将来拡張を見据えて `storage_mode` 列は確保済み。将来 `storage_mode = 'external'` を導入する際は、Windows の別ドライブ参照（例：`D:\Photos\...`）が現行 `media_assets.rel_path` の `:` 禁止 `CHECK` 制約と衝突しないよう、外部ルート管理テーブル（`external_roots` 等）へドライブ／ルートディレクトリを登録し、`media_assets` 側はルートからの相対パスで参照する方式を想定する。 |
