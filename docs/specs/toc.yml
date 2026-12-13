@@ -12,3 +12,5 @@
   items:
     - name: 01. UIアーキテクチャ・画面骨格設計書
       href: screens/01_ui_architecture.md
+- name: 06. 開発・コーディング規約
+  href: 06_coding_guidelines.md
