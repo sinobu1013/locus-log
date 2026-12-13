@@ -4,3 +4,5 @@
   href: 02_db_and_data_format.md
 - name: 03. セキュリティ・バックアップ設計書
   href: 03_security_backup.md
+- name: 04. 解析・可視化・数式設計書
+  href: 04_analytics_math.md
