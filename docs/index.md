@@ -12,7 +12,7 @@
 | 02 | **DB・データフォーマット設計書** | [02_db_and_data_format.md](specs/02_db_and_data_format.md) | 初版作成済 | テーブル構造、ER図、JSON拡張枠、他アプリ移植・Web連携用標準JSONスキーマ |
 | 03 | **セキュリティ・バックアップ設計書** | [03_security_backup.md](specs/03_security_backup.md) | 初版作成済 | 暗号化方式、鍵導出、リカバリーキー、ON/OFF切替、バックアップ世代管理・リストア |
 | 04 | **解析・可視化・数式設計書** | [04_analytics_math.md](specs/04_analytics_math.md) | 初版作成済 | 解析アーキテクチャ、2層UX・レイアウト、統計ガードレール、可視化ライブラリ、数式モデル・ウィジェットカタログ |
-| 05 | 画面・UI設計書 | `specs/screens/` | 予定 | 各画面レイアウト、ワイヤーフレーム、画面遷移、カラーテーマ |
+| 05 | **UIアーキテクチャ・画面骨格設計書** | [screens/01_ui_architecture.md](specs/screens/01_ui_architecture.md) | 初版作成済 | 共通ナビゲーション骨格、認証・ロック時下書き退避遷移、入力体験骨格、テーマ・Simple×Lab・レイアウト編集、必須モーダル契約 |
 
 ---
 

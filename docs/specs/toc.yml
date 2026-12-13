@@ -6,3 +6,5 @@
   href: 03_security_backup.md
 - name: 04. 解析・可視化・数式設計書
   href: 04_analytics_math.md
+- name: 05. UIアーキテクチャ・画面骨格設計書
+  href: screens/01_ui_architecture.md
