@@ -7,9 +7,14 @@ import {
   type SpikeMediaDescriptor,
   type SpikeMediaKind,
 } from "./ipc/bindings";
+import { EChartsSpike } from "./spike/EChartsSpike";
+import { MapLibreSpike } from "./spike/MapLibreSpike";
 
 /** カスタムプロトコル（`locusmedia`）の Windows WebView2 オリジン。 */
 const MEDIA_PROTOCOL_ORIGIN = "http://locusmedia.localhost";
+
+/** 検証画面の切替タブ種別。 */
+type SpikeTab = "spike3" | "spike2";
 
 /**
  * 論理メディア識別子からカスタムプロトコル配信 URL を組み立てる。
@@ -40,12 +45,9 @@ function formatSpikeError(error: SpikeError_Serialize): string {
 }
 
 /**
- * 技術スパイク #2 の実機確認用メイン画面。
- *
- * 自動生成された `src/ipc/bindings.ts` の型付き呼び出し、カスタムプロトコル配信
- * （PNG / SVG / PDF）、および `Range` 要求の挙動を WebView2 上で検証する。
+ * 技術スパイク #2 の検証パネル（`tauri-specta` 型付き IPC・`locusmedia` カスタムプロトコル配信）。
  */
-function App() {
+function Spike2Panel() {
   const [title, setTitle] = useState("函館の夜景ドライブ");
   const [ratingInput, setRatingInput] = useState("4.5");
   const [sampleCount, setSampleCount] = useState(21);
@@ -132,10 +134,8 @@ function App() {
   }
 
   return (
-    <main className="container">
-      <h1>LocusLog 技術スパイク #2 検証画面</h1>
-
-      <section>
+    <div className="spike-stack">
+      <section className="spike-card">
         <h2>1. tauri-specta 型付き IPC 検証</h2>
         <div className="row">
           <label htmlFor="spike-title">タイトル</label>
@@ -173,16 +173,22 @@ function App() {
           </button>
         </div>
         {echoResult && (
-          <p>
+          <p className="spike-status">
             OK: {echoResult.normalized_title} / doubled={echoResult.doubled_count} / media_id=
             {echoResult.selected_media.media_id} ({echoResult.selected_media.byte_size} bytes)
           </p>
         )}
-        {echoError && <p role="alert">{echoError}</p>}
-        <p>モック一覧: {mediaList.map((m) => `${m.media_id}(${m.byte_size}B)`).join(", ")}</p>
+        {echoError && (
+          <p role="alert" className="spike-error">
+            {echoError}
+          </p>
+        )}
+        <p className="spike-status">
+          モック一覧: {mediaList.map((m) => `${m.media_id}(${m.byte_size}B)`).join(", ")}
+        </p>
       </section>
 
-      <section>
+      <section className="spike-card">
         <h2>2. カスタムプロトコル（locusmedia）配信検証</h2>
         <div className="row">
           <img
@@ -198,7 +204,7 @@ function App() {
             height={80}
           />
         </div>
-        <div>
+        <div className="spike-pdf-frame">
           <iframe
             title="カスタムプロトコル PDF プレビュー"
             src={buildMediaUrl("sample_pdf")}
@@ -208,7 +214,7 @@ function App() {
         </div>
       </section>
 
-      <section>
+      <section className="spike-card">
         <h2>3. fetch Range / 不正要求検証</h2>
         <div className="row">
           <button type="button" onClick={() => void testRangeValid()}>
@@ -221,8 +227,52 @@ function App() {
             パストラバーサル（期待 400）
           </button>
         </div>
-        <pre>{rangeLog}</pre>
+        <pre className="spike-pre">{rangeLog}</pre>
       </section>
+    </div>
+  );
+}
+
+/**
+ * LocusLog Phase 1 技術スパイク実機確認用メイン画面。
+ *
+ * タブ切替により、技術スパイク #3（Apache ECharts 6 / MapLibre GL JS v6 ＋ 同梱 N03 ポリゴン）
+ * と既存の技術スパイク #2（型付き IPC・`locusmedia` カスタムプロトコル配信）の双方を
+ * WebView2 上で非破壊に検証できる構成とする。
+ */
+function App() {
+  const [activeTab, setActiveTab] = useState<SpikeTab>("spike3");
+
+  return (
+    <main className="container">
+      <header className="spike-header">
+        <h1>LocusLog 技術スパイク検証画面</h1>
+        <nav className="spike-tabs" aria-label="技術スパイク切替">
+          <button
+            type="button"
+            className={activeTab === "spike3" ? "spike-tab spike-tab-active" : "spike-tab"}
+            onClick={() => setActiveTab("spike3")}
+          >
+            技術スパイク #3（ECharts / MapLibre）
+          </button>
+          <button
+            type="button"
+            className={activeTab === "spike2" ? "spike-tab spike-tab-active" : "spike-tab"}
+            onClick={() => setActiveTab("spike2")}
+          >
+            技術スパイク #2（IPC / カスタムプロトコル）
+          </button>
+        </nav>
+      </header>
+
+      {activeTab === "spike3" ? (
+        <div className="spike-stack">
+          <EChartsSpike />
+          <MapLibreSpike />
+        </div>
+      ) : (
+        <Spike2Panel />
+      )}
     </main>
   );
 }
