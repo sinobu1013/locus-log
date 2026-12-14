@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `00_roadmap_and_progress` |
-| **版数** | `v0.1.2` |
+| **版数** | `v0.1.3` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
 | **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`）、[06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1`） |
 | **対応TBD** | `TBD-07`（各リリースバージョンごとの機能スコープと受け入れ基準） |
@@ -16,6 +16,7 @@
 | `v0.1` | 初版作成（現在地サマリー、`v0.0.x`〜`v1.0.0`＋将来別フェーズの段階ロードマップ＆受け入れ基準〔`TBD-07` 確定〕、コーディング前共通実装規約＆検証戦略、フェーズ別タスク進捗チェックリスト、全5設計書横断 TBD 台帳全41件の一元化） |
 | `v0.1.1` | 仕様書 Tier S 改訂（`01` v0.2.1 / `02` v0.2 / `03` v0.2 / `04` v0.2 / `screens/01` v0.1.1）の完了を反映（関連仕様の版数最新化、第1章現在地サマリーおよび第4章 Phase 1 チェックリスト完了更新、次アクションを「リポジトリ衛生整備 ＆ `v0.0.x` 4大技術スパイク」へ明確化） |
 | `v0.1.2` | 開発・コーディング規約 [06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1`）の新規策定および `toc.yml` 追加を反映（関連仕様追記、第1章現在地サマリー更新、第2章 `v0.0.x` 衛生整備スコープ最新化、第3章 `3.5` 3層自動ドキュメント生成方針追記、第4章 Phase 0 / Phase 1 進捗チェックリスト更新） |
+| `v0.1.3` | Phase 1 リポジトリ衛生整備①〜⑤の完了および AI 参照ハブ `AGENTS.md` の新規作成を反映（初期バージョン `0.0.1` 化、`[profile.release]` の `panic = "unwind"` 化、`.gitignore` 補強・`.gitattributes`・`.editorconfig` 整備、厳格 CSP / `devCsp`・Capabilities 最小権限化、Biome 2.6・TypeDoc 0.28 導入および 3層自動ドキュメント生成コマンド整備。第1.3節・第4章 Phase 1・第5章参照版数を更新） |
 
 ---
 
@@ -43,10 +44,10 @@
 | フェーズ・領域 | 対象成果物・スコープ | ステータス | 備考 |
 | :--- | :--- | :---: | :--- |
 | **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2`）、`03_security_backup`（`v0.2`）、`04_analytics_math`（`v0.2`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済 |
-| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.2`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
+| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.3`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
 | **開発・コーディング規約（`06`）** | `06_coding_guidelines.md`（`v0.1`）、`toc.yml` 追加 | **完了** | `rustfmt`/`clippy`/Biome、3層自動ドキュメント生成（DocFX・`cargo doc`・TypeDoc）、安全境界・命名・Git 規約を策定済（`v0.0.0` ベースライン到達） |
 | **仕様書 Tier S 改訂（構造ギャップ解消）** | `01`（`v0.2.1`）・`02`（`v0.2`）・`03`（`v0.2`）・`04`（`v0.2`）・`screens/01`（`v0.1.1`）の整合改訂 | **完了** | 全設計書間の Tier S 構造ギャップ解消および表記最新化を完了 |
-| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **次アクション（最優先・未着手）** | 破壊的変更許容。実機検証で技術リスクを先行解消し `v0.1.0` 実装へ移行 |
+| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤・`AGENTS.md` 含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **進行中（衛生整備完了・次は4大技術スパイク）** | 衛生整備①〜⑤および `AGENTS.md` 整備完了。破壊的変更許容。次は技術スパイク #1（SQLCipher 静的リンクビルド検証）で技術リスクを先行解消し `v0.1.0` 実装へ移行 |
 | **`v0.1.0`〜`v1.0.0` 実装** | MVP（データ本採用）→ セキュリティ → ダッシュボード＆地図 → 出力・Wrapped・補完 → 高度拡張＆配布準備 | **未着手** | `v0.1.0` 以降は実データ継続利用＆Forward-only 移行保証 |
 
 ---
@@ -257,12 +258,12 @@ src/
 - [x] 仕様書 Tier S 整合改訂（`03` `v0.2`：`vault.json` の `active_db_file` 単一コミット化、重要4操作化〔平文標準 JSON/ZIP 出力追加〕、リカバリーキー `BLAKE3` 10bit チェックサム確定、`.llbak` インメモリ優先方針、案C限界＆`panic = "unwind"`・CSP/Capabilities 保護要件追記）
 - [x] 仕様書 Tier S 整合改訂（`04` `v0.2`：ゴミ箱保護中マスタの集計参照許容＆`region_baselines` 統一、`02` v0.2 追加列参照整合、小標本信頼帯クリップ、相関ランキング FDR $q$ 値＆既定 $|\rho|$ ソート、移動距離3系統優先順位、制覇予測モデル仮定・ロバスト比較レーダー）
 - [x] `01_requirements.md`（`v0.2.1`）表記整理（第1.2節「（予定）」解消・ドキュメント体系最新化）および `screens/01_ui_architecture.md`（`v0.1.1`）連動整合改訂
-- [ ] **【次アクション・最優先】** リポジトリ衛生整備①：初期バージョンを `0.1.0` → `0.0.1` へ変更（`package.json` / `Cargo.toml` / `tauri.conf.json`）
-- [ ] リポジトリ衛生整備②：`Cargo.toml` の `[profile.release]` を `panic = "unwind"` 化
-- [ ] リポジトリ衛生整備③：`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` 追加、`.gitattributes`・`.editorconfig` 整備（UTF-8・LF 統一）
-- [ ] リポジトリ衛生整備④：`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities 最小権限設定、`identifier` 確認
-- [ ] リポジトリ衛生整備⑤：Biome（Format + Lint）導入および 3層自動ドキュメント生成（DocFX / `cargo doc` / TypeDoc）コマンド整備
-- [ ] 技術スパイク #1：Windows 11 + VS2022 MSVC での SQLCipher 静的リンクビルド検証（`SEC-TBD-01` 確定）
+- [x] リポジトリ衛生整備①：初期バージョンを `0.1.0` → `0.0.1` へ変更（`package.json` / `Cargo.toml` / `tauri.conf.json`）
+- [x] リポジトリ衛生整備②：`Cargo.toml` の `[profile.release]` を `panic = "unwind"` 化
+- [x] リポジトリ衛生整備③：`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` 追加、`.gitattributes`・`.editorconfig` 整備（UTF-8・LF 統一、`.ps1` は UTF-8 BOM 維持）
+- [x] リポジトリ衛生整備④：`tauri.conf.json` の CSP / `devCsp` 最小権限設定、Tauri Capabilities 最小権限設定（`opener:default` 削減）、`identifier` 確認
+- [x] リポジトリ衛生整備⑤：Biome（Format + Lint）導入・3層自動ドキュメント生成（DocFX / `cargo doc` / TypeDoc）コマンド整備・`AGENTS.md` 作成
+- [ ] **【次アクション・最優先】** 技術スパイク #1：Windows 11 + VS2022 MSVC での SQLCipher 静的リンクビルド検証（`SEC-TBD-01` 確定）
 - [ ] 技術スパイク #2：`tauri-specta`（または `ts-rs`）型自動生成 ＋ Tauri カスタムプロトコル配信検証（WebView2 `Range` / ストリーミング挙動含む）
 - [ ] 技術スパイク #3：React 19 + Vite 8 上での Apache ECharts / MapLibre GL JS（同梱 N03 ポリゴン描画）動作確認
 - [ ] 技術スパイク #4：HTML / PDF カスタマイズ出力方式の PoC・方式選定（ローカル完結・0円）
@@ -345,7 +346,7 @@ src/
 | **TBD-04** | `01_requirements.md` | ダッシュボードに実装する具体的なグラフ種類、使用する数式・統計解析モデル、採用する可視化ライブラリ（ECharts / MapLibre / deck.gl 等）、高度表現（六角形Fog of War、軌跡アニメーション、カテゴリ内ペアワイズ比較ランキング、ユーザー定義カスタム数式指標） | **解決済** | `04_analytics_math.md`（`v0.2`）<br>※高度表現・拡張は `ANL-TBD-01`〜`05` へ引き継ぎ |
 | **TBD-05** | `01_requirements.md` | 各画面の詳細UIレイアウト・ワイヤーフレーム・画面遷移・カラーテーマ、2軸主観スコアグリッド・拡張モジュールトグルの具体的な操作UI、インアプリ統計解説の詳細UI | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1`）<br>※細部デザイン等は `UI-TBD-01`〜`06` へ引き継ぎ |
 | **TBD-06** | `01_requirements.md` | 天気データ取得APIの詳細（Open-Meteoの直近数日フォールバック等）、当時のニュース取り込み手順（AIコピペ連携等）、オフライン地図データの採用方式、写真EXIFの時空間クラスタリング（ST-DBSCAN等）によるイベント自動グルーピング、国土数値情報N03等を用いた市区町村レベルのオフライン逆ジオコーディング | **未確定保持** | 外部連携／個別仕様（`v0.4.0`〜`v1.0.0`・将来拡張）<br>※Open-Meteo/N03基本方針は `04` で整理済、`DB-TBD-03`, `06`, `09` 連携 |
-| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.2` 第2章） |
+| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.3` 第2章） |
 | **TBD-08** | `01_requirements.md` | 公開・配布時のオープンソースライセンス種別および配布パッケージ形式 | **未確定保持** | 配布・リリース計画フェーズ（`v0.5.0`〜`v1.0.0`、`SEC-TBD-01` 連携） |
 | **TBD-09** | `01_requirements.md` | 高度なパーソナルCRM機能（人物同士の有向関係グラフ、貸借・割り勘管理、連絡リマインダ等） | **未確定保持** | 将来拡張／個別設計（`v0.5.0`〜`v1.0.0` 以降） |
 | **TBD-10** | `01_requirements.md` | 場所マスタ高度機能・カタログUX（類似名称・近傍座標からの重複スポット自動検知、ジャンル別図鑑ビュー、Wishlist〔行きたい〕から訪問済みへの自動解除UX） | **未確定保持** | 後続設計（`02` / `screens/`、`v0.5.0`〜`v1.0.0` 以降、`DB-TBD-10` 連携） |

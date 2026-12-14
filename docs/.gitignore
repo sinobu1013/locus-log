@@ -1,4 +1,5 @@
-# DocFX build outputs
+# DocFX & TypeDoc build outputs
 _site/
 obj/
+api-ts/
 *.pdf

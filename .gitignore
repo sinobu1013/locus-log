@@ -28,11 +28,12 @@ src-tauri/target/
 *.pdb
 
 # ==========================================
-# Documentation (DocFX)
+# Documentation (DocFX / TypeDoc)
 # ==========================================
 docs/_site/
 docs/obj/
 docs/api/
+docs/api-ts/
 
 # ==========================================
 # Security / Local Data / Secrets (Publicリポジトリ保護)
@@ -40,12 +41,21 @@ docs/api/
 .env
 .env.*
 !.env.example
+*.llbak
+vault.json
+vault.json.tmp
 *.db
 *.db-wal
 *.db-shm
 *.db-journal
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
 *.enc
 *.key
 *.pem

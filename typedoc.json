@@ -1,0 +1,11 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "LocusLog TypeScript API",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "tsconfig.json",
+  "out": "docs/api-ts",
+  "lang": "ja",
+  "readme": "none",
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "src/ipc/**", "src/vite-env.d.ts"]
+}

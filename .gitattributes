@@ -1,0 +1,23 @@
+# 原則 UTF-8・LF 統一（06_coding_guidelines.md 2.4規約）
+* text=auto eol=lf
+
+# Windows PowerShell スクリプト（docs/make_pdf.ps1 の UTF-8 BOM + LF を維持）
+*.ps1 text eol=lf
+
+# Windows バッチファイルのみ CRLF 維持
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# バイナリファイル（改行誤変換防止）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.llbak binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary
