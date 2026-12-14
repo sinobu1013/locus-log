@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `03_security_backup` |
-| **版数** | `v0.2` |
+| **版数** | `v0.2.1` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
 | **上位仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`） |
 | **関連仕様** | [02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`） |
@@ -17,6 +17,7 @@
 | `v0.1` | 初版作成（脅威モデルと暗号化スコープ、DB外メディア段階導入とMVVM境界、2層エンベロープ鍵階層・Argon2id・HKDF・リカバリーキー、SQLCipher 4運用と安全ON/OFF切替、認証UX・OS鍵ストア連携・メモリ保護、`.llbak`暗号化バックアップ・3層世代管理・安全リストア5ステップ・端末移行、不採用方針整理、`SEC-TBD-01`〜`07`整理） |
 | `v0.1.1` | 軽微修正（リカバリーキー文字セットを Crockford Base32 厳密準拠・誤読文字自動正規化へ明確化、第4章本文と図②のステップ番号一致、図②・図③の縦圧縮による PDF レイアウト崩れ解消、第7章の不採用方針へ4項目追記） |
 | `v0.2` | 設計書間レビューに伴う構造ギャップ解消（`vault.json` の `"active_db_file"` による単一コミットポイント化と世代識別子付き DB ファイル運用、重要操作再認証の重要4操作化〔標準 JSON / ZIP 出力追加〕、リカバリーキー10bitチェックサムの `BLAKE3` アルゴリズム確定、`.llbak` 作成時の `:memory:` ＋ `sqlite3_serialize()` 優先方針、案C段階の脅威モデル限界明記および `panic = "unwind"`・厳格 CSP / Capabilities 最小権限のランタイム保護要件追記） |
+| `v0.2.1` | 技術スパイク #1（`SEC-TBD-01`）の実機ビルド・動作検証結果を反映（Windows 11 + VS2022 MSVC での `rusqlite 0.44` `bundled-sqlcipher-vendored-openssl` + `serialize` 採用確定、外部 DLL 依存ゼロ実証・ビルド運用知見を第4.2節へ記録、SQLCipher 4 実機仕様に基づき第4.1節へ実装補足および第6.2節のディスクレス平文化方式を `ATTACH ':memory:' KEY ''` ＋ `sqlcipher_export()` ＋ `sqlite3_serialize()` へ正式改訂、第8章 `SEC-TBD-01` を解決済へ更新） |
 
 ---
 
@@ -278,10 +279,22 @@ DB暗号化エンジンには **SQLCipher 4 標準設定** を採用し、Rust `
 > [!IMPORTANT]
 > `PRAGMA key` 組み立てに使用した一時的な hex 文字列および SQL クエリ文字列バッファも、実行直後に `zeroize` でメモリからゼロクリアします。また、構造化ログ（`logs/`）へ `PRAGMA key` 文やエラー付随SQL文字列を出力しないようロガー側でフィルタを徹底します。
 
-### 4.2 配布時の静的リンク原則と実機検証切り出し
+- **実装上の実機挙動メモ（技術スパイク #1 確認事項）**：
+  - `PRAGMA cipher_provider;` および `PRAGMA cipher_page_size;` は、`PRAGMA key` 適用後に暗号コーデックが初期化されて初めて参照可能となり、`cipher_page_size` は文字列型（`"4096"`）で返却される。
+  - 誤った鍵で復号失敗した際、SQLCipher 内部が標準エラーへ復号エラーログ（`hmac check failed` 等、鍵自体は非出力）を出力する場合があるため、本番実装では必要に応じてログレベル制御（`PRAGMA cipher_log_level` 等）を検討する。
+
+### 4.2 配布時の静的リンク原則と実機検証結果（`SEC-TBD-01` 確定）
 
 - **PC単体完結の静的リンク原則**：将来的に家族等へ配布する場合も含め、利用者PCへ OpenSSL 等の外部 DLL を別途インストールさせない **静的リンク（アプリバイナリ同梱）** を基本原則とします。
-- **実機ビルド検証の切り出し（`SEC-TBD-01`）**：Windows 11 + Visual Studio 2022 MSVC 環境での具体的な Cargo feature 選定（第一候補：`rusqlite` の `bundled-sqlcipher-vendored-openssl`、代替比較：ローカル静的 OpenSSL 等）およびビルド再現性の確認は、`v0.0.x` プロトタイプ検証フェーズ（`SEC-TBD-01`）にて実機検証のうえ確定します。
+- **採用構成の確定（`SEC-TBD-01` 解決済）**：Windows 11 + Visual Studio 2022 MSVC 環境で技術スパイク #1（`src-tauri/tests/spike_sqlcipher.rs`）を実施し、以下を正式採用と確定しました。
+
+| 項目 | 確定仕様・実測結果 |
+| :--- | :--- |
+| **採用クレート・feature** | `rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl", "serialize"] }` |
+| **実機動作バージョン・ライセンス** | `rusqlite 0.44.0`（MIT）／`libsqlite3-sys 0.41.0`（MIT）／SQLite `3.54.1`／SQLCipher `4.21.0 community`（BSD系）／OpenSSL `3.6.3`（`openssl-src 300.6.1+3.6.3`・Apache-2.0・NASM アセンブリ最適化有効）<br>※ すべてランニングコスト0円・寛容型 OSS ライセンス。 |
+| **外部 DLL 非依存性検証** | `dumpbin /dependents` により、テストバイナリおよびアプリ本体（`locus-log.exe`）の双方で Windows 標準システム DLL ＋ UCRT のみであることを確認（`libcrypto*.dll` / `libssl*.dll` / `sqlcipher*.dll` / `sqlite3*.dll` 等の外部 DLL 依存ゼロ）。<br>※ `libsqlite3-sys 0.41.0` では非 vendored の `bundled-sqlcipher` が Windows で `dylib=libcrypto` を要求するため、静的リンクの標準構成として `bundled-sqlcipher-vendored-openssl` を採用。 |
+| **検証済み動作項目** | SQLCipher 4 有効化、Raw Key 適用＋規定 PRAGMA 順序、`STRICT`/FK 制約、誤鍵・未指定鍵の復号拒否、`sqlcipher_export()` 往復変換（FTS5 `trigram` 仮想テーブル含む）、および `:memory:` 経由のディスクレス平文シリアライズ（全 5 ケース合格）。 |
+| **ビルド要件・所要時間・運用知見** | ・開発PC要件：VS2022 MSVC ＋ **Strawberry Perl**（ネイティブ Windows 版）＋ **NASM**（`winget install NASM.NASM` 導入時は `PATH` 自動登録されないため `C:\Users\<user>\AppData\Local\bin\NASM` の `PATH` 追加を推奨）。<br>・ビルド所要時間（実測）：初回クリーンビルド **約 6分40秒**（OpenSSL 3.6.3 含む）、増分ビルド **約 1秒**。<br>・Windows 開発環境での注意点：ワークスペース直下（`src-tauri/target/`）で OpenSSL の `nmake` を走らせると、IDE ファイル監視やセキュリティスキャンとの瞬間ロック競合により `ossl_static.pdb` で `fatal error C1041` が発生し得る（切り分け実験で確認済）。ビルド出力先を監視・スキャン除外するか、ワークスペース外の `CARGO_TARGET_DIR` を指定して回避する。 |
 
 ### 4.3 平文DB ⇔ 暗号化DB の安全切替プロトコル
 
@@ -404,7 +417,7 @@ LocusLog では用途の異なる2系統の出力形式を明確に分離し、�
 
 #### 内包コンテンツ
 1. **静止 SQLite DB**（`db/locuslog.sqlite3`）：元PCの `vault.json` 喪失時にも単体復元できるよう、アーカイブ内部ペイロードの DB はローカル鍵に依存しない平文静止状態として収め、`.llbak` 全体を一貫したアーカイブ暗号化で保護する。
-   - **一時平文 DB ファイル対策（インメモリ優先方針）**：暗号化 DB 環境から平文静止 DB ペイロードを生成する際、SSD のウェアレベリングによりディスク上に平文ブロックが物理残存するリスクを抑えるため、**SQLite オンラインバックアップ API で `:memory:` へ複製し `sqlite3_serialize()` でディスクへ平文を落とさずメモリバイト列から直接 `XChaCha20-Poly1305` ストリームへ投入する方式を第一候補**とする（平文 DB 環境では `VACUUM INTO` または同オンラインバックアップ API で静止化）。
+   - **一時平文 DB ファイル対策（インメモリ優先方針・スパイク #1 確定）**：暗号化 DB 環境から平文静止 DB ペイロードを生成する際、SSD のウェアレベリングによりディスク上に平文ブロックが物理残存するリスクを抑えるため、**暗号化 DB 接続から `ATTACH DATABASE ':memory:' AS mem_plain KEY '';` → `SELECT sqlcipher_export('mem_plain');` → `sqlite3_serialize("mem_plain")` → `DETACH DATABASE mem_plain;` によってディスクへ一時平文ファイルを一切書かずに平文 SQLite バイト列（先頭 `SQLite format 3\0`）を取得し、直接 `XChaCha20-Poly1305` ストリームへ投入する方式を正式採用**する（技術スパイク #1 にて、SQLite オンラインバックアップ API は SQLCipher 暗号化 DB に対し `backup is not supported with encrypted databases` で非対応であることを実機確認済。平文 DB 環境では `VACUUM INTO` または `sqlite3_serialize()` で静止化する）。
    - 将来的に DB サイズがメモリ制約を超える場合のみ、一時ファイル経由でエクスポートして暗号化ストリーム投入直後に確実削除する方式へフォールバックする。
 2. **原本メディア**（`media/originals/` 配下）：`media_assets.rel_path` と一致する相対構造で全原本を格納する。再生成可能な **`thumbs/` は除外** し、バックアップ容量と処理時間を削減する。
 3. **`manifest.json`**：全格納ファイルの整合性検証およびリストア前プレビューに必要なメタデータを記録する。
@@ -534,11 +547,11 @@ PC 買い替え時、および旧PC故障・紛失により外部退避 `.llbak`
 
 ## 8. 未確定事項・今後の設計フェーズで決定する項目（`SEC-TBD` 一覧）
 
-以下の項目は `v0.2` 時点で意図的に決め打ちせず、該当の検証フェーズまたは後続設計書にて確定します。
+以下の項目は `v0.2.1` 時点で意図的に決め打ちせず、該当の検証フェーズまたは後続設計書にて確定します（解決済みの項目は履歴として参照先を記録します）。
 
 | ID | 未確定項目（SEC-TBD） | 関連上位TBD | 策定予定先／フェーズ | 現時点の暫定方針・前提 |
 | :---: | :--- | :---: | :--- | :--- |
-| **SEC-TBD-01** | Windows 11 + VS2022 MSVC 環境での SQLCipher 静的リンク実機ビルド検証（`bundled-sqlcipher-vendored-openssl` 第一候補 vs ローカル OpenSSL 等） | `TBD-03` / `TBD-08` | `v0.0.x` プロトタイプ検証 | 配布時の外部 DLL 不要（PC単体完結）の静的リンクを原則とし、ビルド再現性・所要時間・ライセンスを実機検証する。 |
+| **SEC-TBD-01** | Windows 11 + VS2022 MSVC 環境での SQLCipher 静的リンク実機ビルド検証（`bundled-sqlcipher-vendored-openssl` 第一候補 vs ローカル OpenSSL 等） | `TBD-03` / `TBD-08` | **解決済**（`v0.0.x` 技術スパイク #1） | `rusqlite 0.44`（`bundled-sqlcipher-vendored-openssl`, `serialize`）採用確定・外部 DLL ゼロ実証。詳細は `v0.2.1` 第4.2節および第6.2節へ反映済。 |
 | **SEC-TBD-02** | DB外メディアのローカル暗号化本実装（案C → 案B移行時の暗号化ファイル形式、一括変換マイグレータ、変換中進捗・中断再開UI） | `TBD-03` / `TBD-12` | 将来拡張（案B移行フェーズ） | 初期 `v0.1.0` から `MediaStore` trait・Tauri カスタムプロトコル配信・平文原本 BLAKE3 ハッシュ・HKDF `"locuslog-media-v1"` を固定し無破壊移行に備える。 |
 | **SEC-TBD-03** | Windows Hello（生体認証・PIN）連携の要否および WinRT API 実装詳細 | `TBD-03` | 認証UX拡張フェーズ | 初期はマスターパスフレーズ＋任意の Windows Credential Manager（`keyring`）連携で開始し、重要4操作の再認証必須原則は維持する。 |
 | **SEC-TBD-04** | L3 外部退避の拡張（大容量メディアの増分・重複排除ミラー方式、自動スケジュール実行詳細、クラウド同期フォルダ連携の競合回避） | `TBD-03` | バックアップ拡張フェーズ | 初期は手動ワンクリックの自己完結 `.llbak` 作成を正本とし、L1（5世代）・L2（10世代）と組み合わせた3層運用から開始する。 |

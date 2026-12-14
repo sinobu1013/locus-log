@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `00_roadmap_and_progress` |
-| **版数** | `v0.1.3` |
+| **版数** | `v0.1.4` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`）、[06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1`） |
+| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`）、[06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1`） |
 | **対応TBD** | `TBD-07`（各リリースバージョンごとの機能スコープと受け入れ基準） |
 | **ステータス** | 確定事項（Fixed）と未確定事項（TBD）を分離して策定（運用中の進捗管理台帳） |
 
@@ -17,6 +17,7 @@
 | `v0.1.1` | 仕様書 Tier S 改訂（`01` v0.2.1 / `02` v0.2 / `03` v0.2 / `04` v0.2 / `screens/01` v0.1.1）の完了を反映（関連仕様の版数最新化、第1章現在地サマリーおよび第4章 Phase 1 チェックリスト完了更新、次アクションを「リポジトリ衛生整備 ＆ `v0.0.x` 4大技術スパイク」へ明確化） |
 | `v0.1.2` | 開発・コーディング規約 [06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1`）の新規策定および `toc.yml` 追加を反映（関連仕様追記、第1章現在地サマリー更新、第2章 `v0.0.x` 衛生整備スコープ最新化、第3章 `3.5` 3層自動ドキュメント生成方針追記、第4章 Phase 0 / Phase 1 進捗チェックリスト更新） |
 | `v0.1.3` | Phase 1 リポジトリ衛生整備①〜⑤の完了および AI 参照ハブ `AGENTS.md` の新規作成を反映（初期バージョン `0.0.1` 化、`[profile.release]` の `panic = "unwind"` 化、`.gitignore` 補強・`.gitattributes`・`.editorconfig` 整備、厳格 CSP / `devCsp`・Capabilities 最小権限化、Biome 2.6・TypeDoc 0.28 導入および 3層自動ドキュメント生成コマンド整備。第1.3節・第4章 Phase 1・第5章参照版数を更新） |
+| `v0.1.4` | Phase 1 技術スパイク #1（Windows 11 + VS2022 MSVC での SQLCipher 4 静的リンクビルド検証・`SEC-TBD-01` 確定）の完了および [03_security_backup.md](03_security_backup.md)（`v0.2.1`）改訂を反映（`rusqlite 0.44` `bundled-sqlcipher-vendored-openssl` + `serialize` 採用確定、外部 DLL 依存ゼロ実証、`.llbak` ディスクレス平文化方式を `ATTACH ':memory:' KEY ''` + `sqlcipher_export()` + `serialize()` へ確定。第1.3節・第2.1節・第4章 Phase 1・第5章 TBD 台帳を更新し、次アクションを技術スパイク #2 へ更新） |
 
 ---
 
@@ -43,11 +44,11 @@
 
 | フェーズ・領域 | 対象成果物・スコープ | ステータス | 備考 |
 | :--- | :--- | :---: | :--- |
-| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2`）、`03_security_backup`（`v0.2`）、`04_analytics_math`（`v0.2`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済 |
-| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.3`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
+| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2`）、`03_security_backup`（`v0.2.1`）、`04_analytics_math`（`v0.2`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済（`03` へ `SEC-TBD-01` 実機結果を反映済） |
+| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.4`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
 | **開発・コーディング規約（`06`）** | `06_coding_guidelines.md`（`v0.1`）、`toc.yml` 追加 | **完了** | `rustfmt`/`clippy`/Biome、3層自動ドキュメント生成（DocFX・`cargo doc`・TypeDoc）、安全境界・命名・Git 規約を策定済（`v0.0.0` ベースライン到達） |
 | **仕様書 Tier S 改訂（構造ギャップ解消）** | `01`（`v0.2.1`）・`02`（`v0.2`）・`03`（`v0.2`）・`04`（`v0.2`）・`screens/01`（`v0.1.1`）の整合改訂 | **完了** | 全設計書間の Tier S 構造ギャップ解消および表記最新化を完了 |
-| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤・`AGENTS.md` 含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **進行中（衛生整備完了・次は4大技術スパイク）** | 衛生整備①〜⑤および `AGENTS.md` 整備完了。破壊的変更許容。次は技術スパイク #1（SQLCipher 静的リンクビルド検証）で技術リスクを先行解消し `v0.1.0` 実装へ移行 |
+| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤・`AGENTS.md` 含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **進行中（衛生整備＆スパイク #1 完了・次はスパイク #2）** | 衛生整備①〜⑤および技術スパイク #1（SQLCipher 4 静的リンク・`SEC-TBD-01` 確定）完了。破壊的変更許容。次は技術スパイク #2（型自動生成＆カスタムプロトコル配信検証）へ進行 |
 | **`v0.1.0`〜`v1.0.0` 実装** | MVP（データ本採用）→ セキュリティ → ダッシュボード＆地図 → 出力・Wrapped・補完 → 高度拡張＆配布準備 | **未着手** | `v0.1.0` 以降は実データ継続利用＆Forward-only 移行保証 |
 
 ---
@@ -91,7 +92,7 @@ flowchart LR
 | 観点 | 内容 |
 | :--- | :--- |
 | **位置づけ・ゴール** | 実装開始前に「設計書間の微細な不整合」と「Windows 11 + Tauri v2 + React 19 環境における最大級の技術リスク」をすべて潰し、迷わず `v0.1.0` の本実装へ進める状態を整えるフェーズ。破壊的変更を許容する。 |
-| **主な機能スコープ** | **① 仕様書 Tier S 改訂＋`01` 表記整理**<br>・`02`〜`04` の設計書間ギャップ解消：`events` の気象スナップショット列追加、`events.total_cost_jpy` および金額丸め規約の明記、ゴミ箱内マスタの集計扱い統一、`vault.json` の `active_db_file` 単一コミット化、平文標準 JSON/ZIP 出力の再認証追加（重要3操作 → 4操作化）、`search_fts` への 1〜2文字 `LIKE` 統一、`region_overrides` → `region_baselines` 整理、相関ランキング表の多重比較補正（FDR $q$ 値）明記 等<br>・`01_requirements.md` 第1.2節の「（予定）」表記整理、および `02`〜`04`・`screens/01` 内の暫定 `v0.1.0` 表記と本ロードマップの整合注記<br>**② リポジトリ衛生整備**<br>・`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` の初期バージョンを `0.1.0` → `0.0.1` へ変更<br>・`Cargo.toml` の `[profile.release]` を `panic = "abort"` → `panic = "unwind"` 化（ロック解除・異常終了時の `ZeroizeOnDrop` 確実実行と安全な後始末のため）<br>・`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` を追加、`.gitattributes`・`.editorconfig` を整備（UTF-8・LF 統一）<br>・`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities の最小権限設定、`identifier`（`com.sinobu1013.locus-log`）確認<br>・`06_coding_guidelines.md` 準拠の品質・ドキュメント整備（Biome 導入・設定、3層自動ドキュメント生成コマンド〔DocFX・`cargo doc`・TypeDoc〕の整備）<br>**③ 4大技術スパイクの実機検証**<br>1. **SQLCipher 静的リンクビルド検証（`SEC-TBD-01`）**：Windows 11 + VS2022 MSVC 環境での `rusqlite`（`bundled-sqlcipher-vendored-openssl` 第一候補 vs 代替）ビルド再現性・所要時間・外部 DLL 非依存性確認<br>2. **型自動生成＆カスタムプロトコル配信検証**：`tauri-specta`（代替 `ts-rs`）による Rust → TS 型自動生成、および Tauri カスタムプロトコル配信（WebView2 での `Range` 要求・画像/PDF ストリーミング挙動含む）確認<br>3. **可視化ライブラリ動作確認**：React 19 + Vite 8 上での Apache ECharts および MapLibre GL JS（同梱 N03 ポリゴン描画）の実機描画・イベント連携確認<br>4. **HTML / PDF カスタマイズ出力方式 PoC**：ECharts / MapLibre を含むレポートをローカル完結・ランニングコスト0円で PDF 化する方式の比較検証・選定<br>**④ 実装の器（第3章）の骨格立ち上げ**：ディレクトリ構成・`AppError`・テスト基盤・`DB-TBD-03`（自治体コード表保持形態）の検証 |
+| **主な機能スコープ** | **① 仕様書 Tier S 改訂＋`01` 表記整理**<br>・`02`〜`04` の設計書間ギャップ解消：`events` の気象スナップショット列追加、`events.total_cost_jpy` および金額丸め規約の明記、ゴミ箱内マスタの集計扱い統一、`vault.json` の `active_db_file` 単一コミット化、平文標準 JSON/ZIP 出力の再認証追加（重要3操作 → 4操作化）、`search_fts` への 1〜2文字 `LIKE` 統一、`region_overrides` → `region_baselines` 整理、相関ランキング表の多重比較補正（FDR $q$ 値）明記 等<br>・`01_requirements.md` 第1.2節の「（予定）」表記整理、および `02`〜`04`・`screens/01` 内の暫定 `v0.1.0` 表記と本ロードマップの整合注記<br>**② リポジトリ衛生整備**<br>・`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` の初期バージョンを `0.1.0` → `0.0.1` へ変更<br>・`Cargo.toml` の `[profile.release]` を `panic = "abort"` → `panic = "unwind"` 化（ロック解除・異常終了時の `ZeroizeOnDrop` 確実実行と安全な後始末のため）<br>・`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` を追加、`.gitattributes`・`.editorconfig` を整備（UTF-8・LF 統一）<br>・`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities の最小権限設定、`identifier`（`com.sinobu1013.locus-log`）確認<br>・`06_coding_guidelines.md` 準拠の品質・ドキュメント整備（Biome 導入・設定、3層自動ドキュメント生成コマンド〔DocFX・`cargo doc`・TypeDoc〕の整備）<br>**③ 4大技術スパイクの実機検証**<br>1. **SQLCipher 静的リンクビルド検証（`SEC-TBD-01`・完了）**：Windows 11 + VS2022 MSVC 環境で `rusqlite 0.44`（`features = ["bundled-sqlcipher-vendored-openssl", "serialize"]`、SQLCipher 4.21.0 + OpenSSL 3.6.3 静的リンク）を実機検証し採用確定（外部 DLL 依存ゼロ、ディスクレス平文化は `ATTACH ':memory:' KEY ''` + `sqlcipher_export()` + `serialize()` を確定）<br>2. **型自動生成＆カスタムプロトコル配信検証**：`tauri-specta`（代替 `ts-rs`）による Rust → TS 型自動生成、および Tauri カスタムプロトコル配信（WebView2 での `Range` 要求・画像/PDF ストリーミング挙動含む）確認<br>3. **可視化ライブラリ動作確認**：React 19 + Vite 8 上での Apache ECharts および MapLibre GL JS（同梱 N03 ポリゴン描画）の実機描画・イベント連携確認<br>4. **HTML / PDF カスタマイズ出力方式 PoC**：ECharts / MapLibre を含むレポートをローカル完結・ランニングコスト0円で PDF 化する方式の比較検証・選定<br>**④ 実装の器（第3章）の骨格立ち上げ**：ディレクトリ構成・`AppError`・テスト基盤・`DB-TBD-03`（自治体コード表保持形態）の検証 |
 | **受け入れ基準（完了条件）** | - `01`〜`04`（および必要に応じた `screens/01`）の Tier S 改訂と `06_coding_guidelines.md` 策定が完了し、DocFX ビルドおよび PDF 一括出力がエラーなく通ること<br>- リポジトリ衛生整備のチェック項目がすべて完了し、`cargo fmt --check`・`cargo clippy --all-targets`・`cargo check`・Biome チェック・`npm run build` がクリーンに通ること<br>- 4大技術スパイクすべてについて検証結果と採用方式が記録され、`SEC-TBD-01` 等のブロッカーが解消されていること |
 
 ---
@@ -263,8 +264,8 @@ src/
 - [x] リポジトリ衛生整備③：`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` 追加、`.gitattributes`・`.editorconfig` 整備（UTF-8・LF 統一、`.ps1` は UTF-8 BOM 維持）
 - [x] リポジトリ衛生整備④：`tauri.conf.json` の CSP / `devCsp` 最小権限設定、Tauri Capabilities 最小権限設定（`opener:default` 削減）、`identifier` 確認
 - [x] リポジトリ衛生整備⑤：Biome（Format + Lint）導入・3層自動ドキュメント生成（DocFX / `cargo doc` / TypeDoc）コマンド整備・`AGENTS.md` 作成
-- [ ] **【次アクション・最優先】** 技術スパイク #1：Windows 11 + VS2022 MSVC での SQLCipher 静的リンクビルド検証（`SEC-TBD-01` 確定）
-- [ ] 技術スパイク #2：`tauri-specta`（または `ts-rs`）型自動生成 ＋ Tauri カスタムプロトコル配信検証（WebView2 `Range` / ストリーミング挙動含む）
+- [x] 技術スパイク #1：Windows 11 + VS2022 MSVC での SQLCipher 静的リンクビルド検証（`SEC-TBD-01` 確定：`rusqlite 0.44` `bundled-sqlcipher-vendored-openssl` + `serialize` 採用・外部 DLL ゼロ実証・`ATTACH ':memory:' KEY ''` + `sqlcipher_export()` + `serialize()` 確定）
+- [ ] **【次アクション・最優先】** 技術スパイク #2：`tauri-specta`（または `ts-rs`）型自動生成 ＋ Tauri カスタムプロトコル配信検証（WebView2 `Range` / ストリーミング挙動含む）
 - [ ] 技術スパイク #3：React 19 + Vite 8 上での Apache ECharts / MapLibre GL JS（同梱 N03 ポリゴン描画）動作確認
 - [ ] 技術スパイク #4：HTML / PDF カスタマイズ出力方式の PoC・方式選定（ローカル完結・0円）
 - [ ] 共通実装基盤の骨格作成（ディレクトリ構成、`AppError`、`logs/` JSONL ロガー、テスト基盤、`DB-TBD-03` 自治体コード表方式確定）
@@ -329,10 +330,10 @@ src/
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | [01_requirements.md](01_requirements.md) | `v0.2.1` | `TBD-01`〜`TBD-12` | 12 | 6 | 0 | 6 |
 | [02_db_and_data_format.md](02_db_and_data_format.md) | `v0.2` | `DB-TBD-01`〜`DB-TBD-10` | 10 | 2 | 1 | 7 |
-| [03_security_backup.md](03_security_backup.md) | `v0.2` | `SEC-TBD-01`〜`SEC-TBD-07` | 7 | 1 | 1 | 5 |
+| [03_security_backup.md](03_security_backup.md) | `v0.2.1` | `SEC-TBD-01`〜`SEC-TBD-07` | 7 | 2 | 0 | 5 |
 | [04_analytics_math.md](04_analytics_math.md) | `v0.2` | `ANL-TBD-01`〜`ANL-TBD-06` | 6 | 1 | 0 | 5 |
 | [screens/01_ui_architecture.md](screens/01_ui_architecture.md) | `v0.1.1` | `UI-TBD-01`〜`UI-TBD-06` | 6 | 0 | 2 | 4 |
-| **合計** | － | **全41件** | **41** | **10** | **4** | **27** |
+| **合計** | － | **全41件** | **41** | **11** | **3** | **27** |
 
 ### 5.2 全41件 一元追跡表
 
@@ -342,11 +343,11 @@ src/
 | :---: | :--- | :--- | :---: | :--- |
 | **TBD-01** | `01_requirements.md` | 具体的なDBテーブル構造、ER図、カラム定義、JSON拡張枠の境界、曖昧な日時の具体的な精度表現・ソート規約、タイムゾーン保持形式、ゴミ箱の保持期間・完全削除運用 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※細部は `DB-TBD-01`〜`04`, `10` へ引き継ぎ |
 | **TBD-02** | `01_requirements.md` | 他アプリ移植およびWeb連携用の標準JSONスキーマ詳細 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※PWA同期・外部変換IF等は `DB-TBD-07`, `09` / `SEC-TBD-05`, `06` へ引き継ぎ |
-| **TBD-03** | `01_requirements.md` | 暗号化アルゴリズム・鍵導出・リカバリーキー・暗号化ON/OFF切替・バックアップ世代管理の詳細仕様 | **解決済** | `03_security_backup.md`（`v0.2`）<br>※実機検証・拡張は `SEC-TBD-01`〜`06` へ引き継ぎ |
+| **TBD-03** | `01_requirements.md` | 暗号化アルゴリズム・鍵導出・リカバリーキー・暗号化ON/OFF切替・バックアップ世代管理の詳細仕様 | **解決済** | `03_security_backup.md`（`v0.2.1`）<br>※実機検証（`SEC-TBD-01`）解決済、拡張は `SEC-TBD-02`〜`06` へ引き継ぎ |
 | **TBD-04** | `01_requirements.md` | ダッシュボードに実装する具体的なグラフ種類、使用する数式・統計解析モデル、採用する可視化ライブラリ（ECharts / MapLibre / deck.gl 等）、高度表現（六角形Fog of War、軌跡アニメーション、カテゴリ内ペアワイズ比較ランキング、ユーザー定義カスタム数式指標） | **解決済** | `04_analytics_math.md`（`v0.2`）<br>※高度表現・拡張は `ANL-TBD-01`〜`05` へ引き継ぎ |
 | **TBD-05** | `01_requirements.md` | 各画面の詳細UIレイアウト・ワイヤーフレーム・画面遷移・カラーテーマ、2軸主観スコアグリッド・拡張モジュールトグルの具体的な操作UI、インアプリ統計解説の詳細UI | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1`）<br>※細部デザイン等は `UI-TBD-01`〜`06` へ引き継ぎ |
 | **TBD-06** | `01_requirements.md` | 天気データ取得APIの詳細（Open-Meteoの直近数日フォールバック等）、当時のニュース取り込み手順（AIコピペ連携等）、オフライン地図データの採用方式、写真EXIFの時空間クラスタリング（ST-DBSCAN等）によるイベント自動グルーピング、国土数値情報N03等を用いた市区町村レベルのオフライン逆ジオコーディング | **未確定保持** | 外部連携／個別仕様（`v0.4.0`〜`v1.0.0`・将来拡張）<br>※Open-Meteo/N03基本方針は `04` で整理済、`DB-TBD-03`, `06`, `09` 連携 |
-| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.3` 第2章） |
+| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.4` 第2章） |
 | **TBD-08** | `01_requirements.md` | 公開・配布時のオープンソースライセンス種別および配布パッケージ形式 | **未確定保持** | 配布・リリース計画フェーズ（`v0.5.0`〜`v1.0.0`、`SEC-TBD-01` 連携） |
 | **TBD-09** | `01_requirements.md` | 高度なパーソナルCRM機能（人物同士の有向関係グラフ、貸借・割り勘管理、連絡リマインダ等） | **未確定保持** | 将来拡張／個別設計（`v0.5.0`〜`v1.0.0` 以降） |
 | **TBD-10** | `01_requirements.md` | 場所マスタ高度機能・カタログUX（類似名称・近傍座標からの重複スポット自動検知、ジャンル別図鑑ビュー、Wishlist〔行きたい〕から訪問済みへの自動解除UX） | **未確定保持** | 後続設計（`02` / `screens/`、`v0.5.0`〜`v1.0.0` 以降、`DB-TBD-10` 連携） |
@@ -364,7 +365,7 @@ src/
 | **DB-TBD-05** | `02_db_and_data_format.md` | 将来の高速集計・統計解析向け仮想生成カラム（`GENERATED ALWAYS AS (...) VIRTUAL`）および追加インデックスの対象選定 | **解決済** | `04_analytics_math.md`（`v0.2` 第2.4節：初期は増設せず、100ms超／JSONキー昇格時に非破壊追加） |
 | **DB-TBD-06** | `02_db_and_data_format.md` | 将来の大容量GPS生軌跡（`gps_points` / `gps_tracks`）およびイベント間関連リンク（`event_links`）テーブルの詳細DDL | **未確定保持** | 将来拡張設計（`v0.5.0`〜`v1.0.0` 以降、`ANL-TBD-01` 連携） |
 | **DB-TBD-07** | `02_db_and_data_format.md` | 将来の PWA（`@sqlite.org/sqlite-wasm` OPFS）＋ Google Drive `appDataFolder` における追記型差分ログ（Delta Log / HLC）同期プロトコル詳細 | **未確定保持** | 将来別フェーズ（Webアプリ／PWA設計、`SEC-TBD-06` 連携） |
-| **DB-TBD-08** | `02_db_and_data_format.md` | SQLCipher 暗号化設定・鍵導出・鍵管理・ZIPバンドル暗号化・バックアップ世代管理の詳細 | **解決済** | `03_security_backup.md`（`v0.2` 第2・4・6章） |
+| **DB-TBD-08** | `02_db_and_data_format.md` | SQLCipher 暗号化設定・鍵導出・鍵管理・ZIPバンドル暗号化・バックアップ世代管理の詳細 | **解決済** | `03_security_backup.md`（`v0.2.1` 第2・4・6章） |
 | **DB-TBD-09** | `02_db_and_data_format.md` | 外部取り込み用ネスト型変換IFの詳細（将来の旅行計画・しおり連携およびAIコピペ取り込み連携） | **未確定保持** | 外部連携／しおり設計フェーズ（将来別フェーズ、`TBD-06` / `TBD-11` 連携） |
 | **DB-TBD-10** | `02_db_and_data_format.md` | 外部フォルダ直接参照モード（`storage_mode = 'external'`）時の移動ファイル自動修復ロジック（BLAKE3照合）、大容量動画ファイルの対応是非、場所マスタの Wishlist（行きたい）フラグ仕様 | **未確定保持** | 後続設計（`v0.5.0`〜`v1.0.0` 以降、`TBD-10` / `TBD-12` 連携） |
 
@@ -372,7 +373,7 @@ src/
 
 | ID | 発生元文書 | 概要 | 現在のステータス | 解決先・予定バージョン |
 | :---: | :--- | :--- | :---: | :--- |
-| **SEC-TBD-01** | `03_security_backup.md` | Windows 11 + VS2022 MSVC 環境での SQLCipher 静的リンク実機ビルド検証（`bundled-sqlcipher-vendored-openssl` 第一候補 vs ローカル OpenSSL 等） | **検証予定** | `v0.0.x` 技術スパイク #1 |
+| **SEC-TBD-01** | `03_security_backup.md` | Windows 11 + VS2022 MSVC 環境での SQLCipher 静的リンク実機ビルド検証（`bundled-sqlcipher-vendored-openssl` 第一候補 vs ローカル OpenSSL 等） | **解決済** | `03_security_backup.md`（`v0.2.1` 第4.2節・第6.2節）および `src-tauri/tests/spike_sqlcipher.rs`（`v0.0.x` 技術スパイク #1 完了） |
 | **SEC-TBD-02** | `03_security_backup.md` | DB外メディアのローカル暗号化本実装（案C → 案B移行時の暗号化ファイル形式、一括変換マイグレータ、変換中進捗・中断再開UI） | **未確定保持** | 案B移行フェーズ（`v0.5.0`〜`v1.0.0`） |
 | **SEC-TBD-03** | `03_security_backup.md` | Windows Hello（生体認証・PIN）連携の要否および WinRT API 実装詳細 | **未確定保持** | 認証UX拡張フェーズ（`v0.5.0`〜`v1.0.0`） |
 | **SEC-TBD-04** | `03_security_backup.md` | L3 外部退避の拡張（大容量メディアの増分・重複排除ミラー方式、自動スケジュール実行詳細、クラウド同期フォルダ連携の競合回避） | **未確定保持** | バックアップ拡張フェーズ（`v0.5.0`〜`v1.0.0`） |

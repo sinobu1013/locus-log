@@ -22,6 +22,8 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# 03 4.2規約・SEC-TBD-01: SQLCipher 4 + OpenSSL 3.x の静的リンクおよびシリアライズ検証
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl", "serialize"] }
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
