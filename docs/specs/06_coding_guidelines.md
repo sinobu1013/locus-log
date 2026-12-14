@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `06_coding_guidelines` |
-| **版数** | `v0.1` |
+| **版数** | `v0.1.1` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **関連仕様** | [00_roadmap_and_progress.md](00_roadmap_and_progress.md)（`v0.1.2`）、[01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`） |
+| **関連仕様** | [00_roadmap_and_progress.md](00_roadmap_and_progress.md)（`v0.1.5`）、[01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`） |
 | **ステータス** | 確定事項（Fixed）として策定（開発フェーズ・技術スパイク結果に応じて改訂） |
 
 ### 改訂履歴
@@ -13,6 +13,7 @@
 | 版数 | 概要 |
 | :---: | :--- |
 | `v0.1` | 初版作成（目的・適用範囲、フォーマッタ＆静的解析ツール、コメント・Doc コメント＆3層自動ドキュメント生成規約、LocusLog 固有の安全・アーキテクチャ規約、命名規則、Git 運用・コミット・バージョニング規約） |
+| `v0.1.1` | 技術スパイク #2 の確定結果を反映（第4.3節：`tauri-specta` による `src/ipc/bindings.ts` の運用規約〔`// @ts-nocheck` 不要・`LOCUSLOG_UPDATE_IPC=1` 更新＆`cargo test` ドリフト検知・TypeDoc 除外に伴う `export` シグネチャ露出禁止注意点〕を追記、第5.3節：IPC DTO フィールド `snake_case` 統一および自動生成 TS コマンド関数名 `camelCase` を正式確定） |
 
 ---
 
@@ -239,9 +240,13 @@ export interface StatsCardHeaderProps {
 
 ### 4.3 自動生成コードの保護（`src/ipc/`）
 
-- `src/ipc/` 配下へ自動生成される TypeScript 型定義および Tauri `invoke` ラッパー（`tauri-specta` または `ts-rs`、`v0.0.x` スパイク #2 で確定）は、**手動編集を全面禁止**とします。
+- `tauri-specta`（`=2.0.0-rc.30` ＋ `specta = "=2.0.0-rc.29"` ＋ `specta-typescript = "0.0.16"`、`v0.0.x` スパイク #2 確定）によって `src/ipc/bindings.ts` へ自動生成される TypeScript 型定義および Tauri `invoke` ラッパーは、**手動編集を全面禁止**とします。
 - フロントエンド側でバックエンド DTO と同じ型を手動で二重定義することも禁止します。
 - IPC インターフェースを変更する場合は、必ず **Rust 側の構造体・enum・Command 定義を単一の真実源（Single Source of Truth）として修正し、自動生成を再実行**して差分を取り込みます。
+- **運用規約（スパイク #2 確定）**：
+  - **厳格型検査の維持**：`src/ipc/bindings.ts` は `// @ts-nocheck` を付与せず出力し、TypeScript 厳格設定（`strict` / `noUnusedLocals` / `noUnusedParameters`）をそのまま通過する状態を維持します（`biome.json` および `typedoc.json` からは除外済）。
+  - **更新とドリフト検知**：`src/ipc/bindings.ts` の明示的再生成は `LOCUSLOG_UPDATE_IPC=1` を付与したテスト実行（またはデバッグビルド起動時の自動出力）で行い、通常の `cargo test` で Rust 定義と `src/ipc/bindings.ts` の完全一致を検証して差分ドリフトを自動検知します。
+  - **TypeDoc との整合注意点**：`typedoc.json` で `src/ipc/**` をドキュメント生成対象外としているため、`src/` 配下の公開 `export` 関数の引数・戻り値シグネチャへ `src/ipc/bindings.ts` の自動生成型を直接露出させると TypeDoc の未公開参照警告が発生します。自動生成型を扱う変換・フォーマット処理はモジュール内非公開ヘルパーとするか、フロントエンド側の公開インターフェース境界で整理して警告ゼロを維持します。
 
 ### 4.4 機微情報非出力・メモリ保護規約
 
@@ -308,9 +313,10 @@ Rust 公式ガイドライン（RFC 430）に厳密準拠します。
   - マイグレーション SQL：`0001_initial_schema.sql` のように **4桁ゼロ埋め連番＋`snake_case` 識別名**
 - **標準 JSON・設定 JSON・アーカイブ JSON**：
   - `data.json`（標準 JSON 正本）、`vault.json`、`dashboard_layout.json`、`manifest.json`、および `AnalyticsEnvelope<T>` のキー名はすべて **`snake_case`** で統一します（`02`〜`04` 準拠）。
-- **Tauri IPC 境界**：
-  - Tauri Command 名は Rust 準拠の `snake_case` とします。
-  - Rust DTO を `src/ipc/` へ自動生成する際のフィールド命名規則（`snake_case` 統一か `serde(rename_all = "camelCase")` か）は、型生成ツール確定（`v0.0.x` スパイク #2）時にプロジェクト全体で1方式へ統一し、Command ごとの混在を禁止します。
+- **Tauri IPC 境界（`v0.0.x` スパイク #2 確定）**：
+  - **Tauri Command 名（Rust 側・IPC 識別子）**：Rust 準拠の **`snake_case`** とします（例：`spike_echo_dto`, `unlock_vault`）。
+  - **IPC DTO フィールド名**：標準 JSON・設定 JSON・`AnalyticsEnvelope<T>` と一貫する **`snake_case` 統一** とし、Command ごとの混在（個別の `#[serde(rename_all = "camelCase")]` 等）を禁止します。
+  - **自動生成される TypeScript 側コマンド呼び出し関数名**：`tauri-specta` 既定（`Casing::CamelCase`）に従い **`camelCase`** とします（例：`commands.spikeEchoDto(...)`）。これにより `5.2`（TS 関数名 `camelCase`）と `5.3`（IPC 識別子・JSON フィールド名 `snake_case`）の双方に整合させます。
 
 ---
 
