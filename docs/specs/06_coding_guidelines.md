@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `06_coding_guidelines` |
-| **版数** | `v0.1.1` |
+| **版数** | `v0.1.2` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **関連仕様** | [00_roadmap_and_progress.md](00_roadmap_and_progress.md)（`v0.1.5`）、[01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`） |
+| **関連仕様** | [00_roadmap_and_progress.md](00_roadmap_and_progress.md)（`v0.1.7`）、[01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2.1`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`） |
 | **ステータス** | 確定事項（Fixed）として策定（開発フェーズ・技術スパイク結果に応じて改訂） |
 
 ### 改訂履歴
@@ -14,6 +14,7 @@
 | :---: | :--- |
 | `v0.1` | 初版作成（目的・適用範囲、フォーマッタ＆静的解析ツール、コメント・Doc コメント＆3層自動ドキュメント生成規約、LocusLog 固有の安全・アーキテクチャ規約、命名規則、Git 運用・コミット・バージョニング規約） |
 | `v0.1.1` | 技術スパイク #2 の確定結果を反映（第4.3節：`tauri-specta` による `src/ipc/bindings.ts` の運用規約〔`// @ts-nocheck` 不要・`LOCUSLOG_UPDATE_IPC=1` 更新＆`cargo test` ドリフト検知・TypeDoc 除外に伴う `export` シグネチャ露出禁止注意点〕を追記、第5.3節：IPC DTO フィールド `snake_case` 統一および自動生成 TS コマンド関数名 `camelCase` を正式確定） |
+| `v0.1.2` | 技術スパイク #4 の確定結果を反映（第4.1節：印刷専用ワンタイム・インメモリプロトコル `locusprint` の隔離規約、`PdfRenderer` trait 境界・WebView2 `PrintToPdfStream` 優先／`PrintToPdf` フォールバック・RAII 破棄規約、およびレポート出力時のプライバシー項目 1 バイト非漏洩の構造的除外規約を追記） |
 
 ---
 
@@ -226,6 +227,11 @@ export interface StatsCardHeaderProps {
   - 単一ライター直列化を経由し、イベントや関連マスタの書き込みトランザクション内で `rebuild_event_fts` を漏れなく同期する。
   - `vault.json` 更新は `.tmp` 出力 → `sync_all()` → 原子的置換（Win32 `ReplaceFileW` 相当）の単一コミット手順を厳守する。
   - 欠損値 `NULL` の自動 0 埋めを禁止し、金額演算では浮動小数点丸め誤差防止規約（固定小数点演算または微小イプシロン比較、`02` 3.6）を守る。
+- **カスタムプロトコル隔離・HTML / PDF 出力境界（`v0.0.x` スパイク #2・#4 確定）**：
+  - メディア閲覧用カスタムプロトコル（`locusmedia`）と印刷・PDF 生成用カスタムプロトコル（`locusprint`）は別スキーム・別オリジンへ完全分離する。
+  - `locusprint` はワンタイム・インメモリ配信（1 回 `GET` 即消費、RAII ガードによる未消費時・異常時メモリ破棄、CORS ヘッダ非付与、`Cache-Control: private, no-store`、`script-src 'none'` 厳格 CSP ヘッダ）を徹底し、一時平文 HTML をディスクへ書き出さず、`tauri.conf.json` の CSP および `capabilities/default.json` の権限を一切緩和しない。
+  - HTML 生成層と印刷エンジン実装は `PdfRenderer` trait 境界で分離し、Windows では `ICoreWebView2_16::PrintToPdfStream`（COM `IStream` を `pcbRead == 0` まで部分読み出し対応で全回収）を最優先、非対応時のみ `ICoreWebView2_7::PrintToPdf`（RAII 一時ファイル削除ガード必須）へフォールバックする。非表示ウィンドウ生成はデッドロック防止のため `async fn` コマンド＋タイムアウト＋RAII `close()` を厳守する。
+  - HTML / PDF レポート出力時の非表示対象（金額・プライベートメモ・マスク座標）は CSS 非表示ではなく、HTML 生成段階で 1 バイトも出力しない構造的除外を行う。
 
 ### 4.2 エラーハンドリング・パニック保護規約
 
