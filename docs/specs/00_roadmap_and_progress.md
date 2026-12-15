@@ -3,9 +3,9 @@
 | 項目 | 内容 |
 | :--- | :--- |
 | **文書番号** | `00_roadmap_and_progress` |
-| **版数** | `v0.1.7` |
+| **版数** | `v0.1.8` |
 | **対象システム** | **LocusLog**（リポジトリ名：`locus-log`） |
-| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2.1`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`）、[06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1.2`） |
+| **上位・関連仕様** | [01_requirements.md](01_requirements.md)（`v0.2.1`）、[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2.1`）、[03_security_backup.md](03_security_backup.md)（`v0.2.1`）、[04_analytics_math.md](04_analytics_math.md)（`v0.2.1`）、[screens/01_ui_architecture.md](screens/01_ui_architecture.md)（`v0.1.1`）、[06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1.2`） |
 | **対応TBD** | `TBD-07`（各リリースバージョンごとの機能スコープと受け入れ基準） |
 | **ステータス** | 確定事項（Fixed）と未確定事項（TBD）を分離して策定（運用中の進捗管理台帳） |
 
@@ -21,6 +21,7 @@
 | `v0.1.5` | Phase 1 技術スパイク #2（`tauri-specta` 型自動生成＋カスタムプロトコル `locusmedia` 配信・WebView2 `Range` 実機検証）の完了および [06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1.1`）改訂を反映（`tauri-specta = "=2.0.0-rc.30"` ＋ `specta = "=2.0.0-rc.29"` ＋ `specta-typescript = "0.0.16"` 採用確定、`LOCUSLOG_UPDATE_IPC=1` ＋統合テストによるドリフト検知、IPC DTO `snake_case`／TS 関数名 `camelCase` 統一、WebView2 上での PNG/SVG/PDF 配信・`Range` `206`/`416`・パストラバーサル `400`・厳格 CSP/CORS エラーゼロ実証。第1.3節・第2.1節・第3.2節・第4章 Phase 1 を更新し、次アクションを技術スパイク #3 へ更新） |
 | `v0.1.6` | Phase 1 技術スパイク #3（React 19 + Vite 8 上での Apache ECharts 6 / MapLibre GL JS v6 ＋ 同梱 N03 ポリゴン動作確認）の完了および [04_analytics_math.md](04_analytics_math.md)（`v0.2.1`）改訂を反映（`echarts 6.1.0`〔外部ラッパー不採用・素の React Hook + `ResizeObserver`〕、`maplibre-gl 6.22.0`〔Vite `?worker&url` 同一オリジン Worker で `worker-src 'self'` 完結・`blob:` 不要、`canvasContextAttributes: { preserveDrawingBuffer: true }`〕、同梱 N03 47都道府県軽量 GeoJSON〔約 153.5 KB〕、静止画取得 `getDataURL()` / `toDataURL()` および WebView2 上での完全オフライン・国土地理院・OpenFreeMap 切替・CSP/CORS エラーゼロ実証。第1.3節・第2.1節・第4章 Phase 1・第5章参照版数を更新し、次アクションを技術スパイク #4 へ更新） |
 | `v0.1.7` | Phase 1 技術スパイク #4（HTML / PDF カスタマイズ出力方式 PoC）の完了および [06_coding_guidelines.md](06_coding_guidelines.md)（`v0.1.2`）改訂を反映（Rust 単一自己完結 HTML 生成＋専用ワンタイム・インメモリプロトコル `locusprint`〔1回 GET 即消費・RAII 破棄・CORS 非付与・`script-src 'none'` 厳格ヘッダ、`tauri.conf.json` / `capabilities/default.json` 緩和不要〕＋非表示 WebView2 `ICoreWebView2_16::PrintToPdfStream` 最優先〔`ICoreWebView2_7::PrintToPdf` フォールバック、`PdfRenderer` trait 抽象化、`webview2-com 0.39` / `windows 0.62` 既存依存一致・外部 DLL 増ゼロ〕、ECharts 白地オフスクリーン描画〔`pixelRatio: 2`〕、2.83 MiB 超過 HTML → 360 KB PDF 実機実証、プライバシー項目 1バイト非漏洩・日本語ベクターテキスト選択可・出典クレジット自動刻印を確定。第1.3節・第2.1節・第3.2節・第4章 Phase 1・第5章参照版数を更新し、次アクションを共通実装基盤の骨格作成＆`DB-TBD-03` 確定へ更新） |
+| `v0.1.8` | Phase 1 共通実装基盤の骨格作成および `DB-TBD-03`（自治体コード表方式）確定・[02_db_and_data_format.md](02_db_and_data_format.md)（`v0.2.1`）改訂を反映（Rust/React 最小骨格、`AppError`/`AppErrorDto` 2層分離・`ErrorCode` `snake_case` 統一、`AppPaths`〔`dev`/`release`＋keyring 分離・世代付き `db_file()` ガード〕、`JsonlLogger`〔日次＋サイズ上限＋世代保持＋機微情報サニタイズ〕、`AppState`、3本柱テスト共通ハーネス `tests/common/mod.rs`、`thiserror 2`/`jiff 1`/dev `tempfile 3`〔`Cargo.lock` 既存版流用〕、および `DB-TBD-03` 静的 JSON 同梱＋非削除論理廃止 `successor_codes`＋`scripts/import_municipalities.ps1` を完了・実機 `dev/logs/` JSONL 出力確認済。第1.3節・第2.1節・第3章・第4章 Phase 1・第5章 TBD 台帳を更新し、次アクションを UI プロトタイプ細部検証〔`UI-TBD-01`/`UI-TBD-03`〕へ更新） |
 
 ---
 
@@ -47,11 +48,11 @@
 
 | フェーズ・領域 | 対象成果物・スコープ | ステータス | 備考 |
 | :--- | :--- | :---: | :--- |
-| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2`）、`03_security_backup`（`v0.2.1`）、`04_analytics_math`（`v0.2.1`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済（`03` へ `SEC-TBD-01`、`04` へ技術スパイク #3 実機結果を反映済） |
-| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.7`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
+| **基本・詳細設計（`01`〜`05` 全5本）** | `01_requirements`（`v0.2.1`）、`02_db_and_data_format`（`v0.2.1`）、`03_security_backup`（`v0.2.1`）、`04_analytics_math`（`v0.2.1`）、`screens/01_ui_architecture`（`v0.1.1`） | **完了** | 主要アーキテクチャ・DDL・セキュリティ・解析・UI骨格を策定済（`02` へ `DB-TBD-03`、`03` へ `SEC-TBD-01`、`04` へ技術スパイク #3 実機結果を反映済） |
+| **ロードマップ＆進捗管理（本文書）** | `00_roadmap_and_progress.md`（`v0.1.8`）、`toc.yml` 整理 | **完了** | `TBD-07` 確定。以降は作業進捗に合わせて継続更新 |
 | **開発・コーディング規約（`06`）** | `06_coding_guidelines.md`（`v0.1.2`）、`toc.yml` 追加 | **完了** | `rustfmt`/`clippy`/Biome、3層自動ドキュメント生成（DocFX・`cargo doc`・TypeDoc）、安全境界・命名・Git 規約を策定済（`v0.1.1` で `tauri-specta` 運用・IPC 命名規則、`v0.1.2` で `locusprint`・`PdfRenderer` 境界規約を反映済） |
 | **仕様書 Tier S 改訂（構造ギャップ解消）** | `01`（`v0.2.1`）・`02`（`v0.2`）・`03`（`v0.2`）・`04`（`v0.2`）・`screens/01`（`v0.1.1`）の整合改訂 | **完了** | 全設計書間の Tier S 構造ギャップ解消および表記最新化を完了 |
-| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤・`AGENTS.md` 含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築 | **進行中（衛生整備＆4大スパイク完了・次は共通実装基盤）** | 衛生整備①〜⑤および4大技術スパイクすべて完了（#1 SQLCipher 4 静的リンク・`SEC-TBD-01` 確定、#2 `tauri-specta` 型自動生成＋`locusmedia` カスタムプロトコル、#3 ECharts 6 / MapLibre GL JS v6 ＋同梱 N03 ポリゴン、#4 Rust 単一自己完結 HTML＋`locusprint`＋WebView2 `PrintToPdfStream` 実機確認）。破壊的変更許容。次は共通実装基盤の骨格作成（ディレクトリ構成・`AppError`・`logs/` JSONL ロガー・テスト基盤・`DB-TBD-03` 確定）へ進行 |
+| **`v0.0.x` 衛生整備＆4大技術スパイク** | リポジトリ衛生整備（Biome・`.editorconfig`・3層ドキュメント生成基盤・`AGENTS.md` 含む）、4大技術スパイク（SQLCipher・型生成/カスタムプロトコル・ECharts/MapLibre・HTML/PDF）、共通実装基盤構築、UIプロトタイプ細部検証 | **進行中（衛生整備・4大スパイク・共通実装基盤完了・次は UI 細部検証）** | 衛生整備①〜⑤、4大技術スパイク、および共通実装基盤の骨格作成＆`DB-TBD-03` 確定まで完了（実機 `npm run tauri dev` で `dev/logs/` JSONL 出力確認済、自動テスト 26 件合格・警告 0）。破壊的変更許容。次は UI プロトタイプ細部検証（`UI-TBD-01` カラーパレット実値・タイポグラフィ、`UI-TBD-03` 最小ウィンドウ幅・折り返し閾値）へ進行 |
 | **`v0.1.0`〜`v1.0.0` 実装** | MVP（データ本採用）→ セキュリティ → ダッシュボード＆地図 → 出力・Wrapped・補完 → 高度拡張＆配布準備 | **未着手** | `v0.1.0` 以降は実データ継続利用＆Forward-only 移行保証 |
 
 ---
@@ -95,7 +96,7 @@ flowchart LR
 | 観点 | 内容 |
 | :--- | :--- |
 | **位置づけ・ゴール** | 実装開始前に「設計書間の微細な不整合」と「Windows 11 + Tauri v2 + React 19 環境における最大級の技術リスク」をすべて潰し、迷わず `v0.1.0` の本実装へ進める状態を整えるフェーズ。破壊的変更を許容する。 |
-| **主な機能スコープ** | **① 仕様書 Tier S 改訂＋`01` 表記整理**<br>・`02`〜`04` の設計書間ギャップ解消：`events` の気象スナップショット列追加、`events.total_cost_jpy` および金額丸め規約の明記、ゴミ箱内マスタの集計扱い統一、`vault.json` の `active_db_file` 単一コミット化、平文標準 JSON/ZIP 出力の再認証追加（重要3操作 → 4操作化）、`search_fts` への 1〜2文字 `LIKE` 統一、`region_overrides` → `region_baselines` 整理、相関ランキング表の多重比較補正（FDR $q$ 値）明記 等<br>・`01_requirements.md` 第1.2節の「（予定）」表記整理、および `02`〜`04`・`screens/01` 内の暫定 `v0.1.0` 表記と本ロードマップの整合注記<br>**② リポジトリ衛生整備**<br>・`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` の初期バージョンを `0.1.0` → `0.0.1` へ変更<br>・`Cargo.toml` の `[profile.release]` を `panic = "abort"` → `panic = "unwind"` 化（ロック解除・異常終了時の `ZeroizeOnDrop` 確実実行と安全な後始末のため）<br>・`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` を追加、`.gitattributes`・`.editorconfig` を整備（UTF-8・LF 統一）<br>・`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities の最小権限設定、`identifier`（`com.sinobu1013.locus-log`）確認<br>・`06_coding_guidelines.md` 準拠の品質・ドキュメント整備（Biome 導入・設定、3層自動ドキュメント生成コマンド〔DocFX・`cargo doc`・TypeDoc〕の整備）<br>**③ 4大技術スパイクの実機検証**<br>1. **SQLCipher 静的リンクビルド検証（`SEC-TBD-01`・完了）**：Windows 11 + VS2022 MSVC 環境で `rusqlite 0.44`（`features = ["bundled-sqlcipher-vendored-openssl", "serialize"]`、SQLCipher 4.21.0 + OpenSSL 3.6.3 静的リンク）を実機検証し採用確定（外部 DLL 依存ゼロ、ディスクレス平文化は `ATTACH ':memory:' KEY ''` + `sqlcipher_export()` + `serialize()` を確定）<br>2. **型自動生成＆カスタムプロトコル配信検証（完了）**：`tauri-specta`（`=2.0.0-rc.30` ＋ `specta = "=2.0.0-rc.29"` ＋ `specta-typescript = "0.0.16"`）を採用確定し、`src/ipc/bindings.ts` 自動生成（`// @ts-nocheck` 不要・TS `~6.0.3` 厳格通過）・ドリフト検知テストを構築。併せて非同期カスタムプロトコル `locusmedia`（`http://locusmedia.localhost/<media_id>`）と最小 CSP/CORS により、WebView2 実機で PNG/SVG/PDF 配信・`Range` `206`/`416`・パストラバーサル `400`・CSP/CORS エラーゼロを実証<br>3. **可視化ライブラリ動作確認（完了）**：React 19 + Vite 8 + TypeScript 6.0 環境で `echarts 6.1.0`（外部ラッパー不採用・素の React Hook ＋ `ResizeObserver`、点クリック `event_id` 連携、`chart.getDataURL()` PNG 書き出し）および `maplibre-gl 6.22.0`（Vite `?worker&url` による同一オリジン Worker 配信で `worker-src 'self'` 完結・`blob:` 不要、`canvasContextAttributes: { preserveDrawingBuffer: true }` ＋ `toDataURL()` キャプチャ）を採用確定。同梱 N03 47都道府県軽量 GeoJSON（`public/geo/japan_prefectures_n03.geojson`・約 153.5 KB）による完全オフライン 6段階経県値コロプレス＋ピン描画・出典自動刻印、国土地理院／OpenFreeMap 背景切替、および厳格 CSP での CSP/CORS エラーゼロを WebView2 実機で実証<br>4. **HTML / PDF カスタマイズ出力方式 PoC（完了）**：Rust 単一自己完結 HTML 生成 ＋ 専用ワンタイム・インメモリプロトコル `locusprint`（1回 GET 即消費・RAII 破棄・CORS 非付与・`script-src 'none'` 厳格ヘッダ、`tauri.conf.json` / `capabilities/default.json` 緩和不要）＋ 非表示 WebView2 `ICoreWebView2_16::PrintToPdfStream` 最優先（`ICoreWebView2_7::PrintToPdf` フォールバック、`PdfRenderer` trait 抽象化、`webview2-com 0.39` / `windows 0.62` 既存依存完全一致・外部 DLL 増ゼロ）を採用確定。ECharts 白地オフスクリーン描画（`pixelRatio: 2`・画面ダーク表示チラつきゼロ）、2MB 超過 HTML（実測 2.83 MiB → 360 KB PDF 正常生成）対応、プライバシー項目（座標マスク・金額非表示・プライベートメモ非表示）の 1 バイト非漏洩、日本語ベクターテキスト選択可・改ページ時の表ヘッダ自動繰り返し＆カード分断なし・出典クレジット自動刻印を WebView2 実機および Rust 統合テストで実証（※本実装 `v0.4.0` 向け軽微メモ：ECharts `grid.top` 余白確保、MapLibre 白地印刷用ライトスタイル検討、最終ページフッター収まり調整）<br>**④ 実装の器（第3章）の骨格立ち上げ**：ディレクトリ構成・`AppError`・テスト基盤・`DB-TBD-03`（自治体コード表保持形態）の検証 |
+| **主な機能スコープ** | **① 仕様書 Tier S 改訂＋`01` 表記整理**<br>・`02`〜`04` の設計書間ギャップ解消：`events` の気象スナップショット列追加、`events.total_cost_jpy` および金額丸め規約の明記、ゴミ箱内マスタの集計扱い統一、`vault.json` の `active_db_file` 単一コミット化、平文標準 JSON/ZIP 出力の再認証追加（重要3操作 → 4操作化）、`search_fts` への 1〜2文字 `LIKE` 統一、`region_overrides` → `region_baselines` 整理、相関ランキング表の多重比較補正（FDR $q$ 値）明記 等<br>・`01_requirements.md` 第1.2節の「（予定）」表記整理、および `02`〜`04`・`screens/01` 内の暫定 `v0.1.0` 表記と本ロードマップの整合注記<br>**② リポジトリ衛生整備**<br>・`package.json` / `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` の初期バージョンを `0.1.0` → `0.0.1` へ変更<br>・`Cargo.toml` の `[profile.release]` を `panic = "abort"` → `panic = "unwind"` 化（ロック解除・異常終了時の `ZeroizeOnDrop` 確実実行と安全な後始末のため）<br>・`.gitignore` へ `*.llbak` / `vault.json` / `docs/api-ts/` を追加、`.gitattributes`・`.editorconfig` を整備（UTF-8・LF 統一）<br>・`tauri.conf.json` の CSP 最小権限設定、Tauri Capabilities の最小権限設定、`identifier`（`com.sinobu1013.locus-log`）確認<br>・`06_coding_guidelines.md` 準拠の品質・ドキュメント整備（Biome 導入・設定、3層自動ドキュメント生成コマンド〔DocFX・`cargo doc`・TypeDoc〕の整備）<br>**③ 4大技術スパイクの実機検証**<br>1. **SQLCipher 静的リンクビルド検証（`SEC-TBD-01`・完了）**：Windows 11 + VS2022 MSVC 環境で `rusqlite 0.44`（`features = ["bundled-sqlcipher-vendored-openssl", "serialize"]`、SQLCipher 4.21.0 + OpenSSL 3.6.3 静的リンク）を実機検証し採用確定（外部 DLL 依存ゼロ、ディスクレス平文化は `ATTACH ':memory:' KEY ''` + `sqlcipher_export()` + `serialize()` を確定）<br>2. **型自動生成＆カスタムプロトコル配信検証（完了）**：`tauri-specta`（`=2.0.0-rc.30` ＋ `specta = "=2.0.0-rc.29"` ＋ `specta-typescript = "0.0.16"`）を採用確定し、`src/ipc/bindings.ts` 自動生成（`// @ts-nocheck` 不要・TS `~6.0.3` 厳格通過）・ドリフト検知テストを構築。併せて非同期カスタムプロトコル `locusmedia`（`http://locusmedia.localhost/<media_id>`）と最小 CSP/CORS により、WebView2 実機で PNG/SVG/PDF 配信・`Range` `206`/`416`・パストラバーサル `400`・CSP/CORS エラーゼロを実証<br>3. **可視化ライブラリ動作確認（完了）**：React 19 + Vite 8 + TypeScript 6.0 環境で `echarts 6.1.0`（外部ラッパー不採用・素の React Hook ＋ `ResizeObserver`、点クリック `event_id` 連携、`chart.getDataURL()` PNG 書き出し）および `maplibre-gl 6.22.0`（Vite `?worker&url` による同一オリジン Worker 配信で `worker-src 'self'` 完結・`blob:` 不要、`canvasContextAttributes: { preserveDrawingBuffer: true }` ＋ `toDataURL()` キャプチャ）を採用確定。同梱 N03 47都道府県軽量 GeoJSON（`public/geo/japan_prefectures_n03.geojson`・約 153.5 KB）による完全オフライン 6段階経県値コロプレス＋ピン描画・出典自動刻印、国土地理院／OpenFreeMap 背景切替、および厳格 CSP での CSP/CORS エラーゼロを WebView2 実機で実証<br>4. **HTML / PDF カスタマイズ出力方式 PoC（完了）**：Rust 単一自己完結 HTML 生成 ＋ 専用ワンタイム・インメモリプロトコル `locusprint`（1回 GET 即消費・RAII 破棄・CORS 非付与・`script-src 'none'` 厳格ヘッダ、`tauri.conf.json` / `capabilities/default.json` 緩和不要）＋ 非表示 WebView2 `ICoreWebView2_16::PrintToPdfStream` 最優先（`ICoreWebView2_7::PrintToPdf` フォールバック、`PdfRenderer` trait 抽象化、`webview2-com 0.39` / `windows 0.62` 既存依存完全一致・外部 DLL 増ゼロ）を採用確定。ECharts 白地オフスクリーン描画（`pixelRatio: 2`・画面ダーク表示チラつきゼロ）、2MB 超過 HTML（実測 2.83 MiB → 360 KB PDF 正常生成）対応、プライバシー項目（座標マスク・金額非表示・プライベートメモ非表示）の 1 バイト非漏洩、日本語ベクターテキスト選択可・改ページ時の表ヘッダ自動繰り返し＆カード分断なし・出典クレジット自動刻印を WebView2 実機および Rust 統合テストで実証（※本実装 `v0.4.0` 向け軽微メモ：ECharts `grid.top` 余白確保、MapLibre 白地印刷用ライトスタイル検討、最終ページフッター収まり調整）<br>**④ 実装の器（第3章）の骨格立ち上げ＆`DB-TBD-03` 確定（完了）**：Rust/React 最小ディレクトリ骨格、`AppError`/`AppErrorDto` 2層分離・`ErrorCode` `snake_case` 統一、`AppPaths`（`dev`/`release`＋keyring 分離・世代付き `db_file()` ガード）、`JsonlLogger`（日次＋サイズ上限＋世代保持＋機微情報サニタイズ）、`AppState`、3本柱テスト受け皿（`tests/common/mod.rs`）、および `DB-TBD-03`（静的 JSON 同梱＋非削除論理廃止 `successor_codes`＋`scripts/import_municipalities.ps1`）を実装・実機検証済 |
 | **受け入れ基準（完了条件）** | - `01`〜`04`（および必要に応じた `screens/01`）の Tier S 改訂と `06_coding_guidelines.md` 策定が完了し、DocFX ビルドおよび PDF 一括出力がエラーなく通ること<br>- リポジトリ衛生整備のチェック項目がすべて完了し、`cargo fmt --check`・`cargo clippy --all-targets`・`cargo check`・Biome チェック・`npm run build` がクリーンに通ること<br>- 4大技術スパイクすべてについて検証結果と採用方式が記録され、`SEC-TBD-01` 等のブロッカーが解消されていること |
 
 ---
@@ -201,6 +202,11 @@ src/
 - **境界ルール（Fixed）**：
   - `src/` 配下では直接 SQL 実行、統計計算ロジック実装、ローカル実ファイルパス直参照、WebView ストレージへの下書き平文保存を行わない。
   - `commands/` は業務ロジックを抱え込まず、各ドメインモジュール（`db/`・`crypto/`・`analytics/` 等）へ委譲する薄層とする。
+- **共通実装基盤の確定構成（`v0.0.x` 骨格立ち上げ完了）**：
+  - **パス分離（`state.rs`）**：`BuildEnv`（`dev` / `release`）および `AppPaths` により `<AppDataRoot>/{dev,release}/` 配下の全サブディレクトリと OS 鍵ストアサービス名を物理分離。将来の `vault.json` `"active_db_file"` 世代切替に備え、不正パス文字を拒否する `AppPaths::db_file(&self, file_name)` を整備。
+  - **構造化ロガー（`logging.rs`）**：`JsonlLogger` により UTC ISO 8601 ミリ秒 JSONL（1行1JSON）・日次＋サイズ上限連番ローテーション＋世代保持・機微情報サニタイズ（`PRAGMA key`・生鍵リテラル・生 SQL・リカバリーキー形状・感想メモ系キー抑止）を自己完結実装。
+  - **アプリ状態骨格（`state.rs`）**：`AppState` へ `AppPaths`・`JsonlLogger`・単一ライター枠（`DbWriteSlot`）・解錠状態枠（`VaultLockState`）・解析キャッシュ `revision` 枠（`AtomicU64`＋`AnalyticsCacheSlot`）・退避下書き枠（`StashedDraft`・手動 `Debug` マスク）を集約し、最小薄層コマンド `commands::system::get_runtime_status`（実パス非露出）で IPC 疎通を確認済。
+  - **採用クレート（`Cargo.lock` 既存版流用）**：`thiserror = "2"`（MIT / Apache-2.0）、`jiff = "1"`（Unlicense / MIT、UTC 時刻および `v0.1.0` IANA TZ/DST 共用）、`[dev-dependencies] tempfile = "3"`（MIT / Apache-2.0）。
 
 ### 3.2 型契約（Rust ⇔ TypeScript）およびカスタムプロトコル配信基盤
 
@@ -219,7 +225,7 @@ src/
 
 ### 3.3 統一エラー契約
 
-- **構造化 `AppError`（Fixed）**：Rust 側で `thiserror` ベースの構造化エラー型 `AppError` を定義し、すべての Tauri Command 境界で統一されたシリアライズ形式（DTO）として返却する。
+- **構造化 `AppError` / `AppErrorDto` 2層分離（Fixed・`v0.0.x` 実装済）**：Rust 内部ドメイン層で `thiserror` ベースの構造化エラー型 `AppError`（`Display` にも `detail` を露出しない）を用い、Tauri Command 境界では `AppState::report_command_error` により `detail` を `logs/` JSONL へ記録したうえで、`code`・`message_key`・任意 `params` のみを保持する IPC 返却専用 `AppErrorDto`（`detail` フィールド自体を排除）へ変換する。`ErrorCode` は `#[serde(rename_all = "snake_case")]` で統一し、`tauri-specta` 経由で TypeScript へ自動出力する。
 
 | フィールド | 役割 | フロントエンド／ログでの扱い |
 | :--- | :--- | :--- |
@@ -240,6 +246,9 @@ src/
 3. **曖昧日時・TZ・DST 境界テスト（`v0.1.0`〜必須）**
    - 対象：5段階精度（`year` / `season` / `month` / `date` / `datetime`）の `*_local` → `*_utc` 算出と、粒度別集計フィルタでの自動除外判定。
    - 境界ケース：海外タイムゾーンのサマータイム（DST）開始日（存在しない壁時計時刻）・終了日（重複する壁時計時刻）、現地深夜0時跨ぎ（UTC との日付ズレ有無）、閏年（2月29日および冬季節末日）、年・季節・月・日・日時混在時のソート順および `excluded_breakdown.precision_excluded` 件数の一致検証。
+4. **共通テスト受け皿基盤（`v0.0.x` 整備済）**
+   - `src-tauri/tests/common/mod.rs`（`tempfile` による一時 `AppDataRoot` 自動生成・RAII 破棄を行う `TestWorkspace`、JSONL 検証ヘルパー、フィクスチャパス解決）および `src-tauri/tests/fixtures/` を整備済。
+   - 3本柱テストの配置ファイル規約：`tests/analytics_golden.rs`（柱①）、`tests/migration_and_restore.rs`（柱②）、`tests/datetime_tz_dst.rs`（柱③）。
 
 ### 3.5 自動ドキュメント生成方針（3層体制）
 
@@ -278,8 +287,8 @@ src/
 - [x] 技術スパイク #2：`tauri-specta` 型自動生成 ＋ Tauri カスタムプロトコル配信検証（`tauri-specta = "=2.0.0-rc.30"` 採用確定・ドリフト検知テスト構築・`locusmedia` WebView2 実機での PNG/SVG/PDF・`Range` `206`/`416`・パストラバーサル `400`・CSP/CORS エラーゼロ実証）
 - [x] 技術スパイク #3：React 19 + Vite 8 上での Apache ECharts / MapLibre GL JS（同梱 N03 ポリゴン描画）動作確認（`echarts 6.1.0` 素の React Hook ＋ `ResizeObserver`、`maplibre-gl 6.22.0` Vite `?worker&url` 同一オリジン Worker〔`worker-src 'self'`・`blob:` 不要〕、同梱 N03 47都道府県 GeoJSON 約 153.5 KB、静止画取得 `getDataURL()` / `preserveDrawingBuffer` + `toDataURL()`、完全オフライン・国土地理院・OpenFreeMap 切替および WebView2 上での CSP/CORS エラーゼロ実証）
 - [x] 技術スパイク #4：HTML / PDF カスタマイズ出力方式の PoC・方式選定（ローカル完結・0円：Rust 単一自己完結 HTML＋専用ワンタイム・インメモリプロトコル `locusprint`〔`tauri.conf.json` / `capabilities/default.json` 緩和不要〕＋非表示 WebView2 `ICoreWebView2_16::PrintToPdfStream` 最優先／`ICoreWebView2_7::PrintToPdf` フォールバック・`PdfRenderer` 境界・外部 DLL 増ゼロ、ECharts 白地オフスクリーン描画、2.83 MiB 超過 HTML → 360 KB PDF 実機確認、プライバシー 1 バイト非漏洩・日本語テキスト選択可・出典自動刻印実証）
-- [ ] **【次アクション・最優先】** 共通実装基盤の骨格作成（ディレクトリ構成、`AppError`、`logs/` JSONL ロガー、テスト基盤、`DB-TBD-03` 自治体コード表方式確定）
-- [ ] UI プロトタイプ細部検証（`UI-TBD-01` カラーパレット実値・タイポグラフィ、`UI-TBD-03` 最小ウィンドウ幅・折り返し閾値）
+- [x] 共通実装基盤の骨格作成（ディレクトリ構成、`AppError`/`AppErrorDto`、`AppPaths`〔`db_file()` 世代対応含む〕、`logs/` JSONL ロガー、`AppState`、3本柱テスト受け皿、`DB-TBD-03` 自治体コード表方式確定、実機 `dev/logs/` JSONL 出力確認済）
+- [ ] **【次アクション・最優先】** UI プロトタイプ細部検証（`UI-TBD-01` カラーパレット実値・タイポグラフィ、`UI-TBD-03` 最小ウィンドウ幅・折り返し閾値）
 
 ### Phase 2：`v0.1.0` MVP（データ本採用ライン）
 - [ ] 初期スキーマ凍結（`0001_initial_schema.sql`）、Forward-only マイグレータ、適用前自動 `VACUUM INTO` スナップショット
@@ -339,11 +348,11 @@ src/
 | 発生元文書 | 版数 | TBD ID 範囲 | 合計 | 解決済 | 検証予定 | 未確定保持 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | [01_requirements.md](01_requirements.md) | `v0.2.1` | `TBD-01`〜`TBD-12` | 12 | 6 | 0 | 6 |
-| [02_db_and_data_format.md](02_db_and_data_format.md) | `v0.2` | `DB-TBD-01`〜`DB-TBD-10` | 10 | 2 | 1 | 7 |
+| [02_db_and_data_format.md](02_db_and_data_format.md) | `v0.2.1` | `DB-TBD-01`〜`DB-TBD-10` | 10 | 3 | 0 | 7 |
 | [03_security_backup.md](03_security_backup.md) | `v0.2.1` | `SEC-TBD-01`〜`SEC-TBD-07` | 7 | 2 | 0 | 5 |
 | [04_analytics_math.md](04_analytics_math.md) | `v0.2.1` | `ANL-TBD-01`〜`ANL-TBD-06` | 6 | 1 | 0 | 5 |
 | [screens/01_ui_architecture.md](screens/01_ui_architecture.md) | `v0.1.1` | `UI-TBD-01`〜`UI-TBD-06` | 6 | 0 | 2 | 4 |
-| **合計** | － | **全41件** | **41** | **11** | **3** | **27** |
+| **合計** | － | **全41件** | **41** | **12** | **2** | **27** |
 
 ### 5.2 全41件 一元追跡表
 
@@ -351,13 +360,13 @@ src/
 
 | ID | 発生元文書 | 概要 | 現在のステータス | 解決先・予定バージョン |
 | :---: | :--- | :--- | :---: | :--- |
-| **TBD-01** | `01_requirements.md` | 具体的なDBテーブル構造、ER図、カラム定義、JSON拡張枠の境界、曖昧な日時の具体的な精度表現・ソート規約、タイムゾーン保持形式、ゴミ箱の保持期間・完全削除運用 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※細部は `DB-TBD-01`〜`04`, `10` へ引き継ぎ |
-| **TBD-02** | `01_requirements.md` | 他アプリ移植およびWeb連携用の標準JSONスキーマ詳細 | **解決済** | `02_db_and_data_format.md`（`v0.2`）<br>※PWA同期・外部変換IF等は `DB-TBD-07`, `09` / `SEC-TBD-05`, `06` へ引き継ぎ |
+| **TBD-01** | `01_requirements.md` | 具体的なDBテーブル構造、ER図、カラム定義、JSON拡張枠の境界、曖昧な日時の具体的な精度表現・ソート規約、タイムゾーン保持形式、ゴミ箱の保持期間・完全削除運用 | **解決済** | `02_db_and_data_format.md`（`v0.2.1`）<br>※細部は `DB-TBD-01`, `02`, `04`, `10` へ引き継ぎ（`DB-TBD-03` 解決済） |
+| **TBD-02** | `01_requirements.md` | 他アプリ移植およびWeb連携用の標準JSONスキーマ詳細 | **解決済** | `02_db_and_data_format.md`（`v0.2.1`）<br>※PWA同期・外部変換IF等は `DB-TBD-07`, `09` / `SEC-TBD-05`, `06` へ引き継ぎ |
 | **TBD-03** | `01_requirements.md` | 暗号化アルゴリズム・鍵導出・リカバリーキー・暗号化ON/OFF切替・バックアップ世代管理の詳細仕様 | **解決済** | `03_security_backup.md`（`v0.2.1`）<br>※実機検証（`SEC-TBD-01`）解決済、拡張は `SEC-TBD-02`〜`06` へ引き継ぎ |
 | **TBD-04** | `01_requirements.md` | ダッシュボードに実装する具体的なグラフ種類、使用する数式・統計解析モデル、採用する可視化ライブラリ（ECharts / MapLibre / deck.gl 等）、高度表現（六角形Fog of War、軌跡アニメーション、カテゴリ内ペアワイズ比較ランキング、ユーザー定義カスタム数式指標） | **解決済** | `04_analytics_math.md`（`v0.2.1`）<br>※高度表現・拡張は `ANL-TBD-01`〜`05` へ引き継ぎ |
 | **TBD-05** | `01_requirements.md` | 各画面の詳細UIレイアウト・ワイヤーフレーム・画面遷移・カラーテーマ、2軸主観スコアグリッド・拡張モジュールトグルの具体的な操作UI、インアプリ統計解説の詳細UI | **解決済** | `screens/01_ui_architecture.md`（`v0.1.1`）<br>※細部デザイン等は `UI-TBD-01`〜`06` へ引き継ぎ |
 | **TBD-06** | `01_requirements.md` | 天気データ取得APIの詳細（Open-Meteoの直近数日フォールバック等）、当時のニュース取り込み手順（AIコピペ連携等）、オフライン地図データの採用方式、写真EXIFの時空間クラスタリング（ST-DBSCAN等）によるイベント自動グルーピング、国土数値情報N03等を用いた市区町村レベルのオフライン逆ジオコーディング | **未確定保持** | 外部連携／個別仕様（`v0.4.0`〜`v1.0.0`・将来拡張）<br>※Open-Meteo/N03基本方針は `04` で整理済、`DB-TBD-03`, `06`, `09` 連携 |
-| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.7` 第2章） |
+| **TBD-07** | `01_requirements.md` | 各リリースバージョン（`v0.0.x` / `v0.1.0` / `v0.2.0` / `v0.3.0` / `v1.0.0`）ごとの正確な機能スコープと受け入れ基準 | **解決済** | `00_roadmap_and_progress.md`（本文書 `v0.1.8` 第2章） |
 | **TBD-08** | `01_requirements.md` | 公開・配布時のオープンソースライセンス種別および配布パッケージ形式 | **未確定保持** | 配布・リリース計画フェーズ（`v0.5.0`〜`v1.0.0`、`SEC-TBD-01` 連携） |
 | **TBD-09** | `01_requirements.md` | 高度なパーソナルCRM機能（人物同士の有向関係グラフ、貸借・割り勘管理、連絡リマインダ等） | **未確定保持** | 将来拡張／個別設計（`v0.5.0`〜`v1.0.0` 以降） |
 | **TBD-10** | `01_requirements.md` | 場所マスタ高度機能・カタログUX（類似名称・近傍座標からの重複スポット自動検知、ジャンル別図鑑ビュー、Wishlist〔行きたい〕から訪問済みへの自動解除UX） | **未確定保持** | 後続設計（`02` / `screens/`、`v0.5.0`〜`v1.0.0` 以降、`DB-TBD-10` 連携） |
@@ -370,7 +379,7 @@ src/
 | :---: | :--- | :--- | :---: | :--- |
 | **DB-TBD-01** | `02_db_and_data_format.md` | `'season'` 精度の「冬」基準月（初期既定12月 `12-01`）をアプリ設定で1月／12月切替可能にする仕様（設定変更時の `start_at_utc` / `end_at_utc` 一括再計算フロー含む） | **未確定保持** | 機能詳細設計／設定仕様（`v0.5.0`〜`v1.0.0`） |
 | **DB-TBD-02** | `02_db_and_data_format.md` | ゴミ箱の自動完全削除日数（既定30日）を設定画面から変更・OFF可能にする仕様 | **未確定保持** | 運用詳細設計（`v0.5.0`〜`v1.0.0`）<br>※配置枠のみ `screens/01` で定義済、`UI-TBD-06` 連携 |
-| **DB-TBD-03** | `02_db_and_data_format.md` | 都道府県・市区町村コード表（全国約1,900自治体・約150KB）の保持形態（SQLite読取専用テーブル vs 静的JSONアセット）と自治体合併時の更新ポリシー | **検証予定** | 実装設計フェーズ（`v0.0.x`〜`v0.1.0`） |
+| **DB-TBD-03** | `02_db_and_data_format.md` | 都道府県・市区町村コード表（全国約1,900自治体・約150KB）の保持形態（SQLite読取専用テーブル vs 静的JSONアセット）と自治体合併時の更新ポリシー | **解決済** | `02_db_and_data_format.md`（`v0.2.1` 第5.6節・第7章）および `src-tauri/src/external/region_codes.rs` / `src-tauri/assets/region_codes/` / `scripts/import_municipalities.ps1`（静的 JSON 同梱＋非削除論理廃止 `successor_codes`） |
 | **DB-TBD-04** | `02_db_and_data_format.md` | カテゴリ別 `default_modules` および `custom_attrs` / `place_specs` の初期キー定義プリセット一覧 | **未確定保持** | UI・ドメイン詳細設計（`v0.1.0` 最低限プリセット／完全版は段階拡充、`UI-TBD-06` 連携） |
 | **DB-TBD-05** | `02_db_and_data_format.md` | 将来の高速集計・統計解析向け仮想生成カラム（`GENERATED ALWAYS AS (...) VIRTUAL`）および追加インデックスの対象選定 | **解決済** | `04_analytics_math.md`（`v0.2.1` 第2.4節：初期は増設せず、100ms超／JSONキー昇格時に非破壊追加） |
 | **DB-TBD-06** | `02_db_and_data_format.md` | 将来の大容量GPS生軌跡（`gps_points` / `gps_tracks`）およびイベント間関連リンク（`event_links`）テーブルの詳細DDL | **未確定保持** | 将来拡張設計（`v0.5.0`〜`v1.0.0` 以降、`ANL-TBD-01` 連携） |
