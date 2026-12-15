@@ -29,6 +29,12 @@ specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 specta-typescript = "0.0.16"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 
+[target.'cfg(windows)'.dependencies]
+# 技術スパイク #4: WebView2 PrintToPdfStream (ICoreWebView2_16) / PrintToPdf (ICoreWebView2_7) COM 呼出
+webview2-com = "0.39"
+windows-core = "0.62"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"] }
+
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]
 codegen-units = 1

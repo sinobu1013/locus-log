@@ -15,6 +15,10 @@ pub enum SpikeErrorCode {
     ValidationFailed,
     /// 指定対象が存在しない場合。
     NotFound,
+    /// HTML / PDF 出力や WebView2 印刷処理に失敗した場合。
+    ExportFailed,
+    /// 非表示 WebView の読込・PDF 化が制限時間内に完了しなかった場合。
+    Timeout,
     /// 想定外の内部エラーが発生した場合。
     Internal,
 }

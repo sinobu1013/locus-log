@@ -15,6 +15,14 @@ export const commands = {
 	spikeEchoDto: (input: SpikeEchoRequest_Deserialize, options?: InvokeOptions) => typedError<SpikeEchoResponse_Serialize, SpikeError_Serialize>(__TAURI_INVOKE("spike_echo_dto", { input }, options)),
 	/** カスタムプロトコル検証用のモックメディア一覧を返却する。 */
 	spikeListMockMedia: (options?: InvokeOptions) => __TAURI_INVOKE<SpikeMediaDescriptor[]>("spike_list_mock_media", undefined, options),
+	/** 単一自己完結 HTML レポートを生成し、`%TEMP%\locuslog_spike4` 配下へ保存する。 */
+	spikeExportHtml: (input: SpikeExportRequest_Deserialize, options?: InvokeOptions) => typedError<SpikeExportHtmlResponse, SpikeError_Serialize>(__TAURI_INVOKE("spike_export_html", { input }, options)),
+	/**
+	 * 同一の単一自己完結 HTML から WebView2 経由でサイレント PDF を生成し、`%TEMP%\locuslog_spike4` へ保存する。
+	 * 
+	 * Windows WebView2 の同期コマンド内ウィンドウ生成デッドロックを防ぐため `async fn` として定義する。
+	 */
+	spikeExportPdf: (input: SpikeExportRequest_Deserialize, options?: InvokeOptions) => typedError<SpikeExportPdfResponse, SpikeError_Serialize>(__TAURI_INVOKE("spike_export_pdf", { input }, options)),
 };
 
 /** Built-in Tauri events */
@@ -117,6 +125,10 @@ export type SpikeErrorCode =
 "ValidationFailed" | 
 /**  指定対象が存在しない場合。 */
 "NotFound" | 
+/**  HTML / PDF 出力や WebView2 印刷処理に失敗した場合。 */
+"ExportFailed" | 
+/**  非表示 WebView の読込・PDF 化が制限時間内に完了しなかった場合。 */
+"Timeout" | 
 /**  想定外の内部エラーが発生した場合。 */
 "Internal";
 
@@ -138,6 +150,98 @@ export type SpikeError_Serialize = {
 	message_key: string,
 	/**  任意パラメータや安全な補助診断情報（機微情報は含めない）。 */
 	detail: string | null,
+};
+
+/**  単一自己完結 HTML 出力コマンドの応答 DTO。 */
+export type SpikeExportHtmlResponse = {
+	/**  出力先 HTML ファイルのフルパス（`%TEMP%\locuslog_spike4\...`）。 */
+	output_path: string,
+	/**  生成された HTML のバイトサイズ。 */
+	html_byte_size: number,
+	/**  `NavigateToString` 上限目安（2 MiB）を超過しているか。 */
+	exceeds_2mb: boolean,
+	/**  自動刻印された出典クレジット文字列一覧。 */
+	applied_attributions: string[],
+};
+
+/**  地図静止画の背景タイルモード（出典クレジット自動刻印の正本判定に使用）。 */
+export type SpikeExportMapBasemap = 
+/**  完全オフライン（同梱 N03 ポリゴンのみ）。 */
+"offline" | 
+/**  国土地理院 淡色タイル背景。 */
+"gsi_pale" | 
+/**  OpenFreeMap ダーク背景。 */
+"open_free_map_dark";
+
+/**  WebView2 サイレント PDF 生成コマンドの応答 DTO。 */
+export type SpikeExportPdfResponse = {
+	/**  出力先 PDF ファイルのフルパス（`%TEMP%\locuslog_spike4\...`）。 */
+	output_path: string,
+	/**  レンダリング元となった単一 HTML のバイトサイズ。 */
+	html_byte_size: number,
+	/**  生成された PDF のバイトサイズ。 */
+	pdf_byte_size: number,
+	/**  `ICoreWebView2_16::PrintToPdfStream`（メモリ完結ストリーム API）を使用したか。 */
+	used_stream_api: boolean,
+	/**  出力 PDF 先頭が `%PDF-` マジックバイトで始まるか。 */
+	pdf_header_valid: boolean,
+	/**  レンダリング元 HTML が 2 MiB を超過していたか。 */
+	exceeds_2mb: boolean,
+	/**  自動刻印された出典クレジット文字列一覧。 */
+	applied_attributions: string[],
+};
+
+/**
+ *  出力時のプライバシー制御フラグ。
+ * 
+ *  ON となった項目は CSS 非表示ではなく、HTML 生成段階で 1 バイトも出力しない構造的除外を行う。
+ */
+export type SpikeExportPrivacyOptions = {
+	/**  緯度経度の生数値を出力せず概略エリア名のみへマスクする。 */
+	mask_coordinates: boolean,
+	/**  金額・合計費用・費用列をレポートから完全除外する。 */
+	hide_costs: boolean,
+	/**  プライベートメモ本文および欄をレポートから完全除外する。 */
+	hide_private_memo: boolean,
+};
+
+/**  HTML / PDF 出力 PoC 共通の入力 DTO（`06` 5.3規約に従い `snake_case` 統一）。 */
+export type SpikeExportRequest = SpikeExportRequest_Serialize | SpikeExportRequest_Deserialize;
+
+/**  HTML / PDF 出力 PoC 共通の入力 DTO（`06` 5.3規約に従い `snake_case` 統一）。 */
+export type SpikeExportRequest_Deserialize = {
+	/**  レポートタイトル（空文字は `ValidationFailed`）。 */
+	report_title: string,
+	/**  スパイク #3（ECharts 白地オフスクリーン）から受け取った PNG Data URL。 */
+	echarts_png_data_url?: string | null,
+	/**  スパイク #3（MapLibre Canvas）から受け取った PNG Data URL。 */
+	map_png_data_url?: string | null,
+	/**  地図静止画の背景モード（出典クレジット自動刻印用）。 */
+	map_basemap: SpikeExportMapBasemap,
+	/**  `MockMediaStore` のサンプル写真を Base64 同梱するか。 */
+	include_mock_photo: boolean,
+	/**  2MB 超過ストレステスト用の追加パディングサイズ（KB、任意・上限 8192）。 */
+	padding_kb?: number | null,
+	/**  プライバシー制御フラグ群。 */
+	privacy: SpikeExportPrivacyOptions,
+};
+
+/**  HTML / PDF 出力 PoC 共通の入力 DTO（`06` 5.3規約に従い `snake_case` 統一）。 */
+export type SpikeExportRequest_Serialize = {
+	/**  レポートタイトル（空文字は `ValidationFailed`）。 */
+	report_title: string,
+	/**  スパイク #3（ECharts 白地オフスクリーン）から受け取った PNG Data URL。 */
+	echarts_png_data_url: string | null,
+	/**  スパイク #3（MapLibre Canvas）から受け取った PNG Data URL。 */
+	map_png_data_url: string | null,
+	/**  地図静止画の背景モード（出典クレジット自動刻印用）。 */
+	map_basemap: SpikeExportMapBasemap,
+	/**  `MockMediaStore` のサンプル写真を Base64 同梱するか。 */
+	include_mock_photo: boolean,
+	/**  2MB 超過ストレステスト用の追加パディングサイズ（KB、任意・上限 8192）。 */
+	padding_kb: number | null,
+	/**  プライバシー制御フラグ群。 */
+	privacy: SpikeExportPrivacyOptions,
 };
 
 /**

@@ -7,14 +7,15 @@ import {
   type SpikeMediaDescriptor,
   type SpikeMediaKind,
 } from "./ipc/bindings";
-import { EChartsSpike } from "./spike/EChartsSpike";
-import { MapLibreSpike } from "./spike/MapLibreSpike";
+import { EChartsSpike, renderWhiteReportEChartsDataUrl } from "./spike/EChartsSpike";
+import { ExportSpike } from "./spike/ExportSpike";
+import { type MapCaptureSnapshot, MapLibreSpike } from "./spike/MapLibreSpike";
 
 /** カスタムプロトコル（`locusmedia`）の Windows WebView2 オリジン。 */
 const MEDIA_PROTOCOL_ORIGIN = "http://locusmedia.localhost";
 
 /** 検証画面の切替タブ種別。 */
-type SpikeTab = "spike3" | "spike2";
+type SpikeTab = "spike4" | "spike3" | "spike2";
 
 /**
  * 論理メディア識別子からカスタムプロトコル配信 URL を組み立てる。
@@ -39,6 +40,10 @@ function formatSpikeError(error: SpikeError_Serialize): string {
       return `入力エラー (${error.message_key})`;
     case "NotFound":
       return `対象が見つかりません (${error.message_key})`;
+    case "ExportFailed":
+      return `出力エラー (${error.message_key})`;
+    case "Timeout":
+      return `タイムアウト (${error.message_key})`;
     case "Internal":
       return `内部エラー (${error.message_key})`;
   }
@@ -236,18 +241,32 @@ function Spike2Panel() {
 /**
  * LocusLog Phase 1 技術スパイク実機確認用メイン画面。
  *
- * タブ切替により、技術スパイク #3（Apache ECharts 6 / MapLibre GL JS v6 ＋ 同梱 N03 ポリゴン）
- * と既存の技術スパイク #2（型付き IPC・`locusmedia` カスタムプロトコル配信）の双方を
+ * タブ切替により、技術スパイク #4（単一自己完結 HTML / WebView2 サイレント PDF 出力）、
+ * 技術スパイク #3（Apache ECharts 6 / MapLibre GL JS v6 ＋ 同梱 N03 ポリゴン）、
+ * および技術スパイク #2（型付き IPC・`locusmedia` カスタムプロトコル配信）を
  * WebView2 上で非破壊に検証できる構成とする。
  */
 function App() {
   const [activeTab, setActiveTab] = useState<SpikeTab>("spike3");
+  const [echartsWhitePngUrl, setEchartsWhitePngUrl] = useState<string | null>(null);
+  const [mapSnapshot, setMapSnapshot] = useState<MapCaptureSnapshot | null>(null);
+
+  function handleDirectWhiteEChartsCapture() {
+    setEchartsWhitePngUrl(renderWhiteReportEChartsDataUrl());
+  }
 
   return (
     <main className="container">
       <header className="spike-header">
         <h1>LocusLog 技術スパイク検証画面</h1>
         <nav className="spike-tabs" aria-label="技術スパイク切替">
+          <button
+            type="button"
+            className={activeTab === "spike4" ? "spike-tab spike-tab-active" : "spike-tab"}
+            onClick={() => setActiveTab("spike4")}
+          >
+            技術スパイク #4（HTML / PDF 出力）
+          </button>
           <button
             type="button"
             className={activeTab === "spike3" ? "spike-tab spike-tab-active" : "spike-tab"}
@@ -265,10 +284,16 @@ function App() {
         </nav>
       </header>
 
-      {activeTab === "spike3" ? (
+      {activeTab === "spike4" ? (
+        <ExportSpike
+          echartsWhitePngUrl={echartsWhitePngUrl}
+          mapSnapshot={mapSnapshot}
+          onCaptureWhiteECharts={handleDirectWhiteEChartsCapture}
+        />
+      ) : activeTab === "spike3" ? (
         <div className="spike-stack">
-          <EChartsSpike />
-          <MapLibreSpike />
+          <EChartsSpike onReportSnapshotChange={setEchartsWhitePngUrl} />
+          <MapLibreSpike onSnapshotChange={setMapSnapshot} />
         </div>
       ) : (
         <Spike2Panel />

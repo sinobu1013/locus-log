@@ -15,7 +15,23 @@ import { useEffect, useRef, useState } from "react";
 setWorkerUrl(maplibreWorkerUrl);
 
 /** 背景タイルプロバイダ種別（既定は外部通信ゼロの完全オフライン）。 */
-type MapBasemapMode = "offline" | "gsi_pale" | "openfreemap_dark";
+export type MapBasemapMode = "offline" | "gsi_pale" | "openfreemap_dark";
+
+/** スパイク #4 レポート出力へ受け渡す地図静止画スナップショット情報。 */
+export interface MapCaptureSnapshot {
+  /** `map.getCanvas().toDataURL("image/png")` で取得した PNG Data URL。 */
+  dataUrl: string;
+  /** キャプチャ時点で適用されていた背景タイルモード。 */
+  basemapMode: MapBasemapMode;
+  /** 当該背景モードに対応する必須出典クレジット文字列。 */
+  attributionText: string;
+}
+
+/** `MapLibreSpike` コンポーネントの公開 Props。 */
+export interface MapLibreSpikeProps {
+  /** 地図静止画キャプチャが更新された際に呼び出される通知コールバック。 */
+  onSnapshotChange?: (snapshot: MapCaptureSnapshot) => void;
+}
 
 /** N03 ポリゴンの 47 都道府県に対する静的モック経県値スコア（0〜5点、計算ロジックなし）。 */
 const MOCK_KEIKEN_SCORES: Readonly<Record<string, number>> = {
@@ -152,7 +168,7 @@ function resolveBasemapStyle(mode: MapBasemapMode): StyleSpecification | string 
  * 訪問スポットピン＋出典クレジット自動刻印）、オンライン背景タイル切替（国土地理院 / OpenFreeMap）、
  * および `preserveDrawingBuffer: true` による静止画キャプチャを検証する。
  */
-export function MapLibreSpike() {
+export function MapLibreSpike({ onSnapshotChange }: MapLibreSpikeProps = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const n03GeoJsonRef = useRef<FeatureCollection | null>(null);
@@ -320,6 +336,11 @@ export function MapLibreSpike() {
     }
     const dataUrl = map.getCanvas().toDataURL("image/png");
     setSnapshotUrl(dataUrl);
+    onSnapshotChange?.({
+      dataUrl,
+      basemapMode,
+      attributionText: getAttributionText(basemapMode),
+    });
   }
 
   return (

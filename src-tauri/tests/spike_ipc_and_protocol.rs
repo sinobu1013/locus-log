@@ -49,6 +49,14 @@ fn test_1_tauri_specta_bindings_generation_and_drift_check() {
         "spike_list_mock_media コマンドが生成されていません"
     );
     assert!(
+        generated.contains("spike_export_html"),
+        "spike_export_html コマンドが生成されていません"
+    );
+    assert!(
+        generated.contains("spike_export_pdf"),
+        "spike_export_pdf コマンドが生成されていません"
+    );
+    assert!(
         generated.contains("SpikeErrorCode"),
         "SpikeErrorCode 型が生成されていません"
     );
