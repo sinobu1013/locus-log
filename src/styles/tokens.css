@@ -1,0 +1,41 @@
+/*
+ * LocusLog セマンティックデザイントークン骨格（--ll-* 命名規約: 06 5.2規約）。
+ *
+ * TODO(UI-TBD-01): 正式なダーク / ライト各テーマのカラーパレット実値および
+ * タイポグラフィ確定時に本ファイルの値を本採用値へ更新する。
+ */
+
+:root {
+  /* ダーク既定テーマ（screens/01 5.1規約） */
+  --ll-bg-canvas: #0f172a;
+  --ll-bg-surface: #1e293b;
+  --ll-text-primary: #f8fafc;
+  --ll-text-secondary: #cbd5e1;
+  --ll-accent-primary: #38bdf8;
+  --ll-border-subtle: #334155;
+  --ll-status-warn: #f59e0b;
+  --ll-status-error: #f87171;
+}
+
+[data-theme="light"] {
+  --ll-bg-canvas: #f8fafc;
+  --ll-bg-surface: #ffffff;
+  --ll-text-primary: #0f172a;
+  --ll-text-secondary: #475569;
+  --ll-accent-primary: #0284c7;
+  --ll-border-subtle: #cbd5e1;
+  --ll-status-warn: #d97706;
+  --ll-status-error: #dc2626;
+}
+
+@media print {
+  /* 印刷・PDF 出力は常に白地基準（06 5.2規約） */
+  :root,
+  [data-theme="light"] {
+    --ll-bg-canvas: #ffffff;
+    --ll-bg-surface: #ffffff;
+    --ll-text-primary: #111827;
+    --ll-text-secondary: #374151;
+    --ll-border-subtle: #d1d5db;
+  }
+}

@@ -22,12 +22,20 @@ tauri = { version = "2.13", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# 00 3.3規約・06 4.2規約: 統一構造化エラー AppError の基盤（Cargo.lock 既存版流用）
+thiserror = "2"
+# 02 4.5規約・02 3.7規約: JSONL UTC タイムスタンプ・日次ローテーションおよび IANA TZDB 処理（Cargo.lock 既存版流用）
+jiff = "1"
 # 03 4.2規約・SEC-TBD-01: SQLCipher 4 + OpenSSL 3.x の静的リンクおよびシリアライズ検証
 rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl", "serialize"] }
 # 00 3.2規約・技術スパイク #2: Rust -> TypeScript 型契約および Tauri Command ラッパー自動生成
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 specta-typescript = "0.0.16"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+
+[dev-dependencies]
+# 00 3.4規約: 統合テスト用の一時 AppDataRoot 自動生成・RAII 破棄（Cargo.lock 既存版流用）
+tempfile = "3"
 
 [target.'cfg(windows)'.dependencies]
 # 技術スパイク #4: WebView2 PrintToPdfStream (ICoreWebView2_16) / PrintToPdf (ICoreWebView2_7) COM 呼出

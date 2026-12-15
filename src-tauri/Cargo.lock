@@ -2020,6 +2020,7 @@ dependencies = [
 name = "locus-log"
 version = "0.0.1"
 dependencies = [
+ "jiff 1.1.1",
  "rusqlite",
  "serde",
  "serde_json",
@@ -2029,6 +2030,8 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "tauri-specta",
+ "tempfile",
+ "thiserror 2.0.21",
  "webview2-com",
  "windows",
  "windows-core",

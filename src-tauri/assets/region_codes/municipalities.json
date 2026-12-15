@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "dataset_version": "2026-04-01-sample",
+  "source_name": "総務省 全国地方公共団体コード（サンプル収録・全件は scripts/import_municipalities.ps1 で取込）",
+  "source_url": "https://www.soumu.go.jp/denshijiti/code.html",
+  "license": "公共データ利用規約（第1.0版）/ CC BY 4.0 互換",
+  "items": [
+    {
+      "code": "01100",
+      "pref_code": "01",
+      "name_ja": "札幌市",
+      "kana": "さっぽろし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "01101",
+      "pref_code": "01",
+      "name_ja": "札幌市中央区",
+      "kana": "さっぽろしちゅうおうく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "01202",
+      "pref_code": "01",
+      "name_ja": "函館市",
+      "kana": "はこだてし",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "13101",
+      "pref_code": "13",
+      "name_ja": "千代田区",
+      "kana": "ちよだく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "13104",
+      "pref_code": "13",
+      "name_ja": "新宿区",
+      "kana": "しんじゅくく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "13113",
+      "pref_code": "13",
+      "name_ja": "渋谷区",
+      "kana": "しぶやく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "14100",
+      "pref_code": "14",
+      "name_ja": "横浜市",
+      "kana": "よこはまし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "22130",
+      "pref_code": "22",
+      "name_ja": "浜松市",
+      "kana": "はままつし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "22131",
+      "pref_code": "22",
+      "name_ja": "浜松市中区",
+      "kana": "はままつしなかく",
+      "is_designated_city": false,
+      "is_abolished": true,
+      "valid_from": "2007-04-01",
+      "valid_to": "2023-12-31",
+      "successor_codes": ["22138"]
+    },
+    {
+      "code": "22135",
+      "pref_code": "22",
+      "name_ja": "浜松市北区",
+      "kana": "はままつしきたく",
+      "is_designated_city": false,
+      "is_abolished": true,
+      "valid_from": "2007-04-01",
+      "valid_to": "2023-12-31",
+      "successor_codes": ["22138", "22139"]
+    },
+    {
+      "code": "22138",
+      "pref_code": "22",
+      "name_ja": "浜松市中央区",
+      "kana": "はままつしちゅうおうく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": "2024-01-01",
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "22139",
+      "pref_code": "22",
+      "name_ja": "浜松市浜名区",
+      "kana": "はままつしはまなく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": "2024-01-01",
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "22140",
+      "pref_code": "22",
+      "name_ja": "浜松市天竜区",
+      "kana": "はままつしてんりゅうく",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": "2024-01-01",
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "23100",
+      "pref_code": "23",
+      "name_ja": "名古屋市",
+      "kana": "なごやし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "26100",
+      "pref_code": "26",
+      "name_ja": "京都市",
+      "kana": "きょうとし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "27100",
+      "pref_code": "27",
+      "name_ja": "大阪市",
+      "kana": "おおさかし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "29201",
+      "pref_code": "29",
+      "name_ja": "奈良市",
+      "kana": "ならし",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "40130",
+      "pref_code": "40",
+      "name_ja": "福岡市",
+      "kana": "ふくおかし",
+      "is_designated_city": true,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    },
+    {
+      "code": "47201",
+      "pref_code": "47",
+      "name_ja": "那覇市",
+      "kana": "なはし",
+      "is_designated_city": false,
+      "is_abolished": false,
+      "valid_from": null,
+      "valid_to": null,
+      "successor_codes": []
+    }
+  ]
+}

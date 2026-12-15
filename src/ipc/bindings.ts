@@ -6,6 +6,8 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	/** アプリケーション基盤の論理稼働状態を取得する Tauri Command。 */
+	getRuntimeStatus: (options?: InvokeOptions) => typedError<RuntimeStatusDto, AppErrorDto_Serialize>(__TAURI_INVOKE("get_runtime_status", undefined, options)),
 	/**
 	 * 入力 DTO を検証し、正規化済み応答または構造化エラー `SpikeError` を返却する。
 	 * 
@@ -62,6 +64,116 @@ export const tauriEvents = {
 };
 
 /* Types */
+/**
+ *  Tauri Command 境界からフロントエンドへ返却する統一構造化エラー DTO。
+ * 
+ *  `00` 3.3規約に基づき、`code`・`message_key`・任意の `params` のみを公開し、
+ *  内部診断情報 `detail` はフィールド自体を持たないことで非露出を型レベルで保証する。
+ */
+export type AppErrorDto = AppErrorDto_Serialize | AppErrorDto_Deserialize;
+
+/**
+ *  Tauri Command 境界からフロントエンドへ返却する統一構造化エラー DTO。
+ * 
+ *  `00` 3.3規約に基づき、`code`・`message_key`・任意の `params` のみを公開し、
+ *  内部診断情報 `detail` はフィールド自体を持たないことで非露出を型レベルで保証する。
+ */
+export type AppErrorDto_Deserialize = {
+	/**  UI 側での分岐判定に用いる唯一の機械判定コード。 */
+	code: ErrorCode,
+	/**  ユーザー向け日本語案内文へ解決するためのメッセージキー。 */
+	message_key: string,
+	/**  案内文への差し込み用パラメータ（影響件数・待機秒数等、機微情報は含めない）。 */
+	params?: { [key in string]: string } | null,
+};
+
+/**
+ *  Tauri Command 境界からフロントエンドへ返却する統一構造化エラー DTO。
+ * 
+ *  `00` 3.3規約に基づき、`code`・`message_key`・任意の `params` のみを公開し、
+ *  内部診断情報 `detail` はフィールド自体を持たないことで非露出を型レベルで保証する。
+ */
+export type AppErrorDto_Serialize = {
+	/**  UI 側での分岐判定に用いる唯一の機械判定コード。 */
+	code: ErrorCode,
+	/**  ユーザー向け日本語案内文へ解決するためのメッセージキー。 */
+	message_key: string,
+	/**  案内文への差し込み用パラメータ（影響件数・待機秒数等、機微情報は含めない）。 */
+	params: { [key in string]: string } | null,
+};
+
+/**
+ *  開発ビルドと本番ビルドを物理分離するための実行環境種別。
+ * 
+ *  `02` 2.3規約および `06` 4.1規約に基づき、データ・設定・メディア・ログ・
+ *  OS 鍵ストアサービス名を常に `dev` と `release` で分離する。
+ */
+export type BuildEnv = 
+/**  開発ビルド専用環境（`<AppDataRoot>/dev/`）。 */
+"dev" | 
+/**  本番ビルド専用環境（`<AppDataRoot>/release/`）。 */
+"release";
+
+/**
+ *  UI 分岐判定および構造化ログ記録に用いる安定したエラー分類コード。
+ * 
+ *  `06` 5.3規約に従い、JSON / IPC / JSONL ログではすべて `snake_case` で表現する。
+ */
+export type ErrorCode = 
+/**  入力値検証に失敗した場合（必須欠落・範囲外・形式不正）。 */
+"validation_failed" | 
+/**  指定された対象レコード・アセット・コードが存在しない場合。 */
+"not_found" | 
+/**  一意制約や論理削除復元時の衝突が発生した場合（`02` 4.2規約）。 */
+"conflict" | 
+/**  アプリまたは Vault がロック中のため操作を実行できない場合（`v0.2.0`）。 */
+"auth_locked" | 
+/**  マスターパスフレーズまたはリカバリーキーが一致しない場合（`03` 4.1規約）。 */
+"auth_invalid_passphrase" | 
+/**  連続誤入力による段階的待機（レート制限）中の場合（`00` 3.3規約）。 */
+"auth_rate_limited" | 
+/**  重要4操作の実行に必要な再認証が未完了の場合（`03`規約）。 */
+"auth_reauth_required" | 
+/**  SQLite ロック競合により書込・読取を完了できなかった場合（`02` 2.4規約）。 */
+"db_locked" | 
+/**  DB スキーママイグレーション適用に失敗した場合（`02` 2.4規約）。 */
+"migration_failed" | 
+/**  未対応の未来版スキーマまたはフォーマットを安全拒否した場合（`00` 3.3規約）。 */
+"unsupported_future_schema" | 
+/**  バックアップファイルの改ざん・破損・整合性不一致を検知した場合（`03`規約）。 */
+"backup_corrupted" | 
+/**  メディア実体の BLAKE3 ハッシュ不一致または欠損を検知した場合（`02` 4.3規約）。 */
+"media_integrity_mismatch" | 
+/**  Open-Meteo 等の外部サービス連携に失敗した場合（`v0.4.0`）。 */
+"external_service_failed" | 
+/**  HTML / PDF / 標準 JSON エクスポート処理に失敗した場合。 */
+"export_failed" | 
+/**  非表示 WebView 印刷や外部連携が制限時間内に完了しなかった場合。 */
+"timeout" | 
+/**  ローカルファイルやディレクトリの I/O 処理に失敗した場合。 */
+"io_failed" | 
+/**  想定外の内部エラーが発生した場合。 */
+"internal";
+
+/**
+ *  アプリケーション基盤の論理稼働状態 DTO。
+ * 
+ *  `06` 4.1規約・5.3規約に基づき、全フィールドを `snake_case` で統一し、
+ *  OS 依存のローカル実ファイルパスは一切含めない。
+ */
+export type RuntimeStatusDto = {
+	/**  実行ビルド環境（`dev` または `release`）。 */
+	build_env: BuildEnv,
+	/**  LocusLog アプリケーションバージョン（`Cargo.toml` の `version`）。 */
+	app_version: string,
+	/**  現在の Vault 解錠・ロック状態。 */
+	lock_state: VaultLockState,
+	/**  現在の解析キャッシュ世代番号（書込ごとに単調増加）。 */
+	analytics_revision: number,
+	/**  ロック時インメモリ下書き退避が存在するか。 */
+	has_stashed_draft: boolean,
+};
+
 /**  型自動生成検証用の入力 DTO（構造体・`Option<T>`・数値型・enum を網羅）。 */
 export type SpikeEchoRequest = SpikeEchoRequest_Serialize | SpikeEchoRequest_Deserialize;
 
@@ -268,6 +380,20 @@ export type SpikeMediaKind =
 "image_svg" | 
 /**  PDF 文書。 */
 "pdf";
+
+/**
+ *  Vault の解錠・ロック状態を表す状態列挙型。
+ * 
+ *  `TODO(v0.2.0):` `Unlocked` 状態に対応する鍵セッションハンドル（`ZeroizeOnDrop` ＋
+ *  手動 `Debug` マスク付き `DbSubKey`）を別スロットで紐づける。
+ */
+export type VaultLockState = 
+/**  暗号化 OFF（平文 DB・`v0.1.0` 既定）により即利用可能。 */
+"plaintext_ready" | 
+/**  暗号化 ON かつ未解錠またはロック中。 */
+"locked" | 
+/**  暗号化 ON かつ解錠済み。 */
+"unlocked";
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

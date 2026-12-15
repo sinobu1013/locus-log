@@ -1,11 +1,22 @@
 //! LocusLog Tauri バックエンドのルートライブラリ。
 //!
-//! Phase 1 技術スパイク #2 / #4 の検証対象として、`tauri-specta` 型契約ビルダーと
-//! カスタム URI スキームプロトコル（`locusmedia` / `locusprint`）を登録する。
+//! `00` 3.1規約の共通実装基盤（`error`・`state`・`logging`・各ドメイン層・`commands`）と、
+//! Phase 1 技術スパイク #2 / #4 の検証用モジュール（`spike_ipc`・`spike_media`・`spike_export`）を
+//! 共存させて登録する。
 
+pub mod analytics;
+pub mod backup;
+pub mod commands;
+pub mod crypto;
+pub mod db;
+pub mod error;
+pub mod external;
+pub mod logging;
+pub mod media;
 pub mod spike_export;
 pub mod spike_ipc;
 pub mod spike_media;
+pub mod state;
 
 use specta_typescript::Typescript;
 use tauri::Manager;
@@ -18,14 +29,15 @@ use tauri_specta::{Builder, ErrorHandlingMode, collect_commands};
 pub fn create_specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         .commands(collect_commands![
+            commands::system::get_runtime_status,
             spike_ipc::spike_echo_dto,
             spike_ipc::spike_list_mock_media,
             spike_export::spike_export_html,
             spike_export::spike_export_pdf
         ])
-        // 00 3.3規約・06 4.2規約: Result<T, SpikeError> を判別共用体として返却し、code による分岐を強制する
+        // 00 3.3規約・06 4.2規約: Result<T, AppErrorDto> を判別共用体として返却し、code による分岐を強制する
         .error_handling(ErrorHandlingMode::Result)
-        // JSON の安全整数範囲（53bit）内の u64（バイトサイズ等）を TS number としてエクスポートする
+        // JSON の安全整数範囲（53bit）内の u64（バイトサイズ・revision 等）を TS number としてエクスポートする
         .dangerously_cast_bigints_to_number()
 }
 
@@ -49,6 +61,27 @@ pub fn run() {
     let app_result = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(spike_export::protocol::ExportPrintStore::default())
+        // 02 2.3規約・4.5規約: 起動時に dev / release 分離ディレクトリ・JSONL ロガー・AppState を初期化する
+        .setup(|app| {
+            let app_data_root = app.path().app_data_dir()?;
+            let paths = state::AppPaths::new(app_data_root, state::BuildEnv::current());
+            let app_state = state::AppState::initialize(paths)?;
+            app_state.logger().emit(
+                logging::LogLevel::Info,
+                "app::startup",
+                "app_initialized",
+                None,
+                [
+                    (
+                        "build_env",
+                        serde_json::json!(app_state.paths().env().as_str()),
+                    ),
+                    ("app_version", serde_json::json!(env!("CARGO_PKG_VERSION"))),
+                ],
+            );
+            app.manage(app_state);
+            Ok(())
+        })
         // 03 2.3規約: React へローカル実パスを渡さず、非同期カスタムプロトコル経由でメディアを配信する
         .register_asynchronous_uri_scheme_protocol(
             spike_media::MEDIA_PROTOCOL_SCHEME,

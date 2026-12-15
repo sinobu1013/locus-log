@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "dataset_version": "2026-04-01",
+  "source_name": "ISO 3166-1 alpha-2 / Unicode CLDR 準拠主要国コード表",
+  "source_url": "https://cldr.unicode.org/",
+  "license": "Unicode-3.0",
+  "items": [
+    {
+      "code": "JP",
+      "name_ja": "日本",
+      "name_en": "Japan",
+      "kana": "にほん",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "KR",
+      "name_ja": "大韓民国",
+      "name_en": "South Korea",
+      "kana": "だいかんみんこく",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "TW",
+      "name_ja": "台湾",
+      "name_en": "Taiwan",
+      "kana": "たいわん",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "HK",
+      "name_ja": "香港",
+      "name_en": "Hong Kong",
+      "kana": "ほんこん",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "CN",
+      "name_ja": "中華人民共和国",
+      "name_en": "China",
+      "kana": "ちゅうかじんみんきょうわこく",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "SG",
+      "name_ja": "シンガポール",
+      "name_en": "Singapore",
+      "kana": "しんがぽーる",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "TH",
+      "name_ja": "タイ",
+      "name_en": "Thailand",
+      "kana": "たい",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "VN",
+      "name_ja": "ベトナム",
+      "name_en": "Vietnam",
+      "kana": "べとなむ",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "MY",
+      "name_ja": "マレーシア",
+      "name_en": "Malaysia",
+      "kana": "まれーしあ",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "ID",
+      "name_ja": "インドネシア",
+      "name_en": "Indonesia",
+      "kana": "いんどねしあ",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "PH",
+      "name_ja": "フィリピン",
+      "name_en": "Philippines",
+      "kana": "ふぃりぴん",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "IN",
+      "name_ja": "インド",
+      "name_en": "India",
+      "kana": "いんど",
+      "region_group": "asia",
+      "is_abolished": false
+    },
+    {
+      "code": "AE",
+      "name_ja": "アラブ首長国連邦",
+      "name_en": "United Arab Emirates",
+      "kana": "あらぶしゅちょうこくれんぽう",
+      "region_group": "middle_east",
+      "is_abolished": false
+    },
+    {
+      "code": "TR",
+      "name_ja": "トルコ",
+      "name_en": "Turkey",
+      "kana": "とるこ",
+      "region_group": "middle_east",
+      "is_abolished": false
+    },
+    {
+      "code": "US",
+      "name_ja": "アメリカ合衆国",
+      "name_en": "United States",
+      "kana": "あめりかがっしゅうこく",
+      "region_group": "north_america",
+      "is_abolished": false
+    },
+    {
+      "code": "CA",
+      "name_ja": "カナダ",
+      "name_en": "Canada",
+      "kana": "かなだ",
+      "region_group": "north_america",
+      "is_abolished": false
+    },
+    {
+      "code": "MX",
+      "name_ja": "メキシコ",
+      "name_en": "Mexico",
+      "kana": "めきしこ",
+      "region_group": "north_america",
+      "is_abolished": false
+    },
+    {
+      "code": "BR",
+      "name_ja": "ブラジル",
+      "name_en": "Brazil",
+      "kana": "ぶらじる",
+      "region_group": "south_america",
+      "is_abolished": false
+    },
+    {
+      "code": "GB",
+      "name_ja": "イギリス",
+      "name_en": "United Kingdom",
+      "kana": "いぎりす",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "FR",
+      "name_ja": "フランス",
+      "name_en": "France",
+      "kana": "ふらんす",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "DE",
+      "name_ja": "ドイツ",
+      "name_en": "Germany",
+      "kana": "どいつ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "IT",
+      "name_ja": "イタリア",
+      "name_en": "Italy",
+      "kana": "いたりあ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "ES",
+      "name_ja": "スペイン",
+      "name_en": "Spain",
+      "kana": "すぺいん",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "PT",
+      "name_ja": "ポルトガル",
+      "name_en": "Portugal",
+      "kana": "ぽるとがる",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "CH",
+      "name_ja": "スイス",
+      "name_en": "Switzerland",
+      "kana": "すいす",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "AT",
+      "name_ja": "オーストリア",
+      "name_en": "Austria",
+      "kana": "おーすとりあ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "NL",
+      "name_ja": "オランダ",
+      "name_en": "Netherlands",
+      "kana": "おらんだ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "BE",
+      "name_ja": "ベルギー",
+      "name_en": "Belgium",
+      "kana": "べるぎー",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "SE",
+      "name_ja": "スウェーデン",
+      "name_en": "Sweden",
+      "kana": "すうぇーでん",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "NO",
+      "name_ja": "ノルウェー",
+      "name_en": "Norway",
+      "kana": "のるうぇー",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "FI",
+      "name_ja": "フィンランド",
+      "name_en": "Finland",
+      "kana": "ふぃんらんど",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "DK",
+      "name_ja": "デンマーク",
+      "name_en": "Denmark",
+      "kana": "でんまーく",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "IS",
+      "name_ja": "アイスランド",
+      "name_en": "Iceland",
+      "kana": "あいすらんど",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "CZ",
+      "name_ja": "チェコ",
+      "name_en": "Czechia",
+      "kana": "ちぇこ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "PL",
+      "name_ja": "ポーランド",
+      "name_en": "Poland",
+      "kana": "ぽーらんど",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "GR",
+      "name_ja": "ギリシャ",
+      "name_en": "Greece",
+      "kana": "ぎりしゃ",
+      "region_group": "europe",
+      "is_abolished": false
+    },
+    {
+      "code": "AU",
+      "name_ja": "オーストラリア",
+      "name_en": "Australia",
+      "kana": "おーすとらりあ",
+      "region_group": "oceania",
+      "is_abolished": false
+    },
+    {
+      "code": "NZ",
+      "name_ja": "ニュージーランド",
+      "name_en": "New Zealand",
+      "kana": "にゅーじーらんど",
+      "region_group": "oceania",
+      "is_abolished": false
+    },
+    {
+      "code": "EG",
+      "name_ja": "エジプト",
+      "name_en": "Egypt",
+      "kana": "えじぷと",
+      "region_group": "africa",
+      "is_abolished": false
+    },
+    {
+      "code": "ZA",
+      "name_ja": "南アフリカ",
+      "name_en": "South Africa",
+      "kana": "みなみあふりか",
+      "region_group": "africa",
+      "is_abolished": false
+    }
+  ]
+}
