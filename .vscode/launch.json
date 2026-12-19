@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "LocusLog: Debug (CodeLLDB + Vite)",
+      "program": "${env:TEMP}\\locuslog_spike_target\\debug\\locus-log.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/src-tauri",
+      "preLaunchTask": "debug:prepare",
+      "sourceLanguages": ["rust"]
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "LocusLog: Debug Rust Only (Vite 起動済み)",
+      "program": "${env:TEMP}\\locuslog_spike_target\\debug\\locus-log.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/src-tauri",
+      "preLaunchTask": "build:rust:debug",
+      "sourceLanguages": ["rust"]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "LocusLog: Start App (tauri dev)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "app"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LocusLog: Rust Test",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "test:rust"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "LocusLog: Rust Lint (clippy)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "lint:rust"],
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "LocusLog: Verify All",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "verify"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "LocusLog: Build App (tauri build)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build:app"],
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "dev:frontend",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^\\b$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE\\s+v",
+          "endsPattern": "Local:\\s+http://localhost:1420/"
+        }
+      }
+    },
+    {
+      "label": "build:rust:debug",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\with-rust-env.ps1",
+        "cargo",
+        "build",
+        "--manifest-path",
+        "src-tauri/Cargo.toml"
+      ],
+      "options": {
+        "env": {
+          "CARGO_TARGET_DIR": "${env:TEMP}\\locuslog_spike_target"
+        }
+      },
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "debug:prepare",
+      "dependsOn": ["dev:frontend", "build:rust:debug"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
